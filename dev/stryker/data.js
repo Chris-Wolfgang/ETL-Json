@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795356013317,
+  "lastUpdate": 1795933102867,
   "repoUrl": "https://github.com/Chris-Wolfgang/ETL-Json",
   "entries": {
     "Mutation score": [
@@ -188,6 +188,33 @@ window.BENCHMARK_DATA = {
           {
             "name": "Mutation score (tests/Wolfgang.Etl.Json.Tests.Unit)",
             "value": 60.76,
+            "unit": "%"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang",
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "username": "web-flow",
+            "email": "noreply@github.com"
+          },
+          "id": "a98bef4558feef0c4fcd5ab612bccffcb3448f30",
+          "message": "build: target net11.0 in the library and test projects (#579, 2/2) (#655)\n\n* build: target net11.0 in the library and test projects (#579, 2/2)\n\nAppends net11.0 to the TargetFrameworks line of the library, unit\ntests and integration tests (kept on one line), lets CsCheck restore\nfor net11.0 as well, moves global.json to SDK 11.0.100 (latestFeature\ncannot cross majors), updates the README, CONTRIBUTING, docfx and\nCopilot framework lists, and adds a changelog fragment.\n\nCloses #579\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* test: expect FileStream.IsAsync false on Unix from .NET 11 (#579)\n\n.NET 11 changed FileStream/SafeFileHandle.IsAsync on Unix to report\nO_NONBLOCK, which a regular file never has, so a file opened with\nFileOptions.Asynchronous reads IsAsync == false there (documented\nbreaking change, dotnet/runtime#125220). Stage 1 and Stage 4 failed\nFileStreams_OpenRead_opens_the_file_for_asynchronous_io on net11.0 only.\nThe test now expects true on Windows and on every earlier TFM.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n---------\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-11-28T15:00:16Z",
+          "url": "https://github.com/Chris-Wolfgang/ETL-Json/commit/a98bef4558feef0c4fcd5ab612bccffcb3448f30"
+        },
+        "date": 1795933096729,
+        "tool": "customBiggerIsBetter",
+        "benches": [
+          {
+            "name": "Mutation score (tests/Wolfgang.Etl.Json.Tests.Unit)",
+            "value": 63.97,
             "unit": "%"
           }
         ]
