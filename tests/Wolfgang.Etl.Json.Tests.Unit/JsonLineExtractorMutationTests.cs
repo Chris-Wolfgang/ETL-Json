@@ -190,7 +190,7 @@ public class JsonLineExtractorMutationTests
             (
                 path,
                 TestJsonContext.Default.PersonRecord,
-                (JsonLineExtractorOptions?)null
+                null
             );
 
             Assert.False(sut.EnableCheckpointing);
