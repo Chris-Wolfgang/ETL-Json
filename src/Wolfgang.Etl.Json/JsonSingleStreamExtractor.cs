@@ -229,7 +229,6 @@ public sealed class JsonSingleStreamExtractor<TRecord> : ExtractorBase<TRecord, 
         _stream = stream ?? throw new ArgumentNullException(nameof(stream));
         _typeInfo = RecordTypeInfo<TRecord>.FromOptions((options ?? throw new ArgumentNullException(nameof(options))).SerializerOptions);
         _logger = logger ?? (ILogger)NullLogger.Instance;
-        ApplyOptions(options);
     }
 
 
@@ -256,7 +255,10 @@ public sealed class JsonSingleStreamExtractor<TRecord> : ExtractorBase<TRecord, 
         _stream = stream ?? throw new ArgumentNullException(nameof(stream));
         _typeInfo = RecordTypeInfo<TRecord>.FromTypeInfo(typeInfo ?? throw new ArgumentNullException(nameof(typeInfo)));
         _logger = logger ?? (ILogger)NullLogger.Instance;
-        ApplyOptions(options);
+        if (options is null)
+        {
+            throw new ArgumentNullException(nameof(options));
+        }
     }
 
 
@@ -324,7 +326,6 @@ public sealed class JsonSingleStreamExtractor<TRecord> : ExtractorBase<TRecord, 
         RejectSerializerOptions(options);
         _typeInfo = RecordTypeInfo<TRecord>.FromTypeInfo(typeInfo ?? throw new ArgumentNullException(nameof(typeInfo)));
         _logger = logger ?? (ILogger)NullLogger.Instance;
-        ApplyOptions(options ?? new JsonSingleStreamExtractorOptions());
         _stream = FileStreams.OpenRead(path);
         _ownsStream = true;
     }
@@ -359,7 +360,6 @@ public sealed class JsonSingleStreamExtractor<TRecord> : ExtractorBase<TRecord, 
 
         _typeInfo = RecordTypeInfo<TRecord>.FromOptions((options ?? throw new ArgumentNullException(nameof(options))).SerializerOptions);
         _logger = logger ?? (ILogger)NullLogger.Instance;
-        ApplyOptions(options);
         _stream = FileStreams.OpenRead(path);
         _ownsStream = true;
     }
@@ -382,21 +382,6 @@ public sealed class JsonSingleStreamExtractor<TRecord> : ExtractorBase<TRecord, 
                 "SerializerOptions cannot be combined with a JsonTypeInfo; the type info carries its own serializer options.",
                 nameof(options)
             );
-        }
-    }
-
-
-
-    /// <summary>
-    /// Copies the stage-specific settings from <paramref name="options"/> onto this instance; the inherited
-    /// settings were applied by the <see cref="ExtractorBase{TSource, TProgress}"/> constructor.
-    /// </summary>
-    /// <exception cref="ArgumentNullException"><paramref name="options"/> is <see langword="null"/>.</exception>
-    private static void ApplyOptions(JsonSingleStreamExtractorOptions options)
-    {
-        if (options is null)
-        {
-            throw new ArgumentNullException(nameof(options));
         }
     }
 
@@ -429,7 +414,6 @@ public sealed class JsonSingleStreamExtractor<TRecord> : ExtractorBase<TRecord, 
         _typeInfo = RecordTypeInfo<TRecord>.FromOptions((options ?? throw new ArgumentNullException(nameof(options))).SerializerOptions);
         _logger = logger ?? NullLogger.Instance;
         _progressTimer = timer ?? throw new ArgumentNullException(nameof(timer));
-        ApplyOptions(options);
     }
 
 
