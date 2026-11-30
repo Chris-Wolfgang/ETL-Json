@@ -248,7 +248,7 @@ public class JsonSingleStreamExtractorMutationTests
             (
                 path,
                 TestJsonContext.Default.PersonRecord,
-                (JsonSingleStreamExtractorOptions?)null
+                null
             );
 
             var items = await ExtractAllAsync(sut);
