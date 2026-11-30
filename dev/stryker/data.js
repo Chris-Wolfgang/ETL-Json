@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795933102867,
+  "lastUpdate": 1796059306507,
   "repoUrl": "https://github.com/Chris-Wolfgang/ETL-Json",
   "entries": {
     "Mutation score": [
@@ -215,6 +215,33 @@ window.BENCHMARK_DATA = {
           {
             "name": "Mutation score (tests/Wolfgang.Etl.Json.Tests.Unit)",
             "value": 63.97,
+            "unit": "%"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang",
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "username": "web-flow",
+            "email": "noreply@github.com"
+          },
+          "id": "10654a4ec27534f3a5c6fb24a3179d8a807c12c0",
+          "message": "test: pin the JsonArrayElementReader root-token message (#441) (#665)\n\nReads a non-array document from a stream that can neither seek nor\nreport a position, which pins both the message and the choice of the\nelement-wise path for such a stream.\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-11-30T15:33:18Z",
+          "url": "https://github.com/Chris-Wolfgang/ETL-Json/commit/10654a4ec27534f3a5c6fb24a3179d8a807c12c0"
+        },
+        "date": 1796059299573,
+        "tool": "customBiggerIsBetter",
+        "benches": [
+          {
+            "name": "Mutation score (tests/Wolfgang.Etl.Json.Tests.Unit)",
+            "value": 87.79,
             "unit": "%"
           }
         ]
