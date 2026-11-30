@@ -207,6 +207,16 @@ public class NullGuardTests
 
 
     [Fact]
+    public void JsonMultiStreamExtractor_named_typeInfo_record_ctor_when_options_is_null_throws_ArgumentNullException()
+    {
+        var ex = Assert.Throws<ArgumentNullException>(() => new JsonMultiStreamExtractor<PersonRecord>(new[] { new JsonNamedStream(new MemoryStream(), "a") }, TestJsonContext.Default.PersonRecord, (JsonMultiStreamExtractorOptions)null!));
+
+        Assert.Equal("options", ex.ParamName);
+    }
+
+
+
+    [Fact]
     public void JsonMultiStreamLoader_typeInfo_record_ctor_when_options_is_null_throws_ArgumentNullException()
     {
         var ex = Assert.Throws<ArgumentNullException>(() => new JsonMultiStreamLoader<PersonRecord>(_ => new MemoryStream(), TestJsonContext.Default.PersonRecord, (JsonMultiStreamLoaderOptions)null!));
