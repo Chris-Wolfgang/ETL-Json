@@ -18,7 +18,21 @@
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
     <PackageReference Include="Microsoft.Bcl.AsyncInterfaces" Version="11.0.0" />
-    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.13.0" />
+    <!--
+      Microsoft.NET.Test.Sdk 17.14.x and every 18.x ship only net8.0 + net462 assets and fail the
+      build on netcoreapp3.1 / net5.0 / net6.0 / net7.0 ("doesn't support net5.0"). 17.13.0 is the
+      last version with a netcoreapp3.1 asset, so those slots are pinned EXACTLY to [17.13.0]
+      (Dependabot ignores allowedVersions but honours an exact range).
+      net8.0 / net9.0 are pinned to [17.13.0] as well: System.Text.Json 11.0.0 (referenced above)
+      ships no net8.0/net9.0 asset, so its netstandard2.0 build replaces the inbox assembly and the
+      18.x testhost (source-generated STJ) crashes with MissingMethodException on
+      JsonObjectInfoValues`1.set_ObjectCreator. 17.13.0's testhost does not use STJ.
+      net462-net481 and net10.0+ take 18.x.
+    -->
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="[17.13.0]"
+                      Condition="'$(TargetFramework)' == 'netcoreapp3.1' Or '$(TargetFramework)' == 'net5.0' Or '$(TargetFramework)' == 'net6.0' Or '$(TargetFramework)' == 'net7.0' Or '$(TargetFramework)' == 'net8.0' Or '$(TargetFramework)' == 'net9.0'" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.12.0"
+                      Condition="'$(TargetFramework)' != 'netcoreapp3.1' And '$(TargetFramework)' != 'net5.0' And '$(TargetFramework)' != 'net6.0' And '$(TargetFramework)' != 'net7.0' And '$(TargetFramework)' != 'net8.0' And '$(TargetFramework)' != 'net9.0'" />
     <PackageReference Include="System.Linq.Async" Version="7.0.1" />
     <PackageReference Include="System.Text.Json" Version="11.0.0" />
     <PackageReference Include="Wolfgang.Etl.TestKit" Version="0.28.0" />
@@ -29,17 +43,16 @@
       xunit.runner.visualstudio 2.8.2 ships build/lib assets for net462 and net6.0 ONLY, so the
       netcoreapp3.1 and net5.0 slots resolve no test adapter and report "No test is available".
       2.4.5 is the newest 2.x that still ships a netcoreapp3.1 asset, which net5.0 also consumes.
-      Both are capped below 3.0.0: runner 3.x drops these target frameworks entirely.
+      Both are pinned exactly ([x], which Dependabot honours; it ignores allowedVersions):
+      runner 3.x drops these target frameworks entirely.
     -->
-    <PackageReference Include="xunit.runner.visualstudio" Version="2.4.5" NoWarn="NU1701"
-                      Condition="'$(TargetFramework)' == 'netcoreapp3.1' Or '$(TargetFramework)' == 'net5.0'"
-                      allowedVersions="(,3.0.0)">
+    <PackageReference Include="xunit.runner.visualstudio" Version="[2.4.5]" NoWarn="NU1701"
+                      Condition="'$(TargetFramework)' == 'netcoreapp3.1' Or '$(TargetFramework)' == 'net5.0'">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
-    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" NoWarn="NU1701"
-                      Condition="'$(TargetFramework)' != 'netcoreapp3.1' And '$(TargetFramework)' != 'net5.0'"
-                      allowedVersions="(,3.0.0)">
+    <PackageReference Include="xunit.runner.visualstudio" Version="[2.8.2]" NoWarn="NU1701"
+                      Condition="'$(TargetFramework)' != 'netcoreapp3.1' And '$(TargetFramework)' != 'net5.0'">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
