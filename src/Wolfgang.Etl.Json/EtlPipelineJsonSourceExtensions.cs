@@ -47,6 +47,7 @@ public static class EtlPipelineJsonSourceExtensions
             throw new ArgumentNullException(nameof(pipeline));
         }
 
+        // Stryker disable once Statement,Block : equivalent; the extractor constructor throws the same ArgumentNullException for a null path.
         if (path is null)
         {
             throw new ArgumentNullException(nameof(path));
@@ -85,14 +86,13 @@ public static class EtlPipelineJsonSourceExtensions
             throw new ArgumentNullException(nameof(pipeline));
         }
 
+        // Stryker disable once Statement,Block : equivalent; the extractor constructor throws the same ArgumentNullException for a null stream.
         if (stream is null)
         {
             throw new ArgumentNullException(nameof(stream));
         }
 
-        var extractor = options is null
-            ? new JsonLineExtractor<T>(stream)
-            : new JsonLineExtractor<T>(stream, options);
+        var extractor = new JsonLineExtractor<T>(stream, options);
         return pipeline.From(extractor);
     }
 
@@ -126,6 +126,7 @@ public static class EtlPipelineJsonSourceExtensions
             throw new ArgumentNullException(nameof(pipeline));
         }
 
+        // Stryker disable once Statement,Block : equivalent; the extractor constructor throws the same ArgumentNullException for a null path.
         if (path is null)
         {
             throw new ArgumentNullException(nameof(path));
@@ -164,14 +165,13 @@ public static class EtlPipelineJsonSourceExtensions
             throw new ArgumentNullException(nameof(pipeline));
         }
 
+        // Stryker disable once Statement,Block : equivalent; the extractor constructor throws the same ArgumentNullException for a null stream.
         if (stream is null)
         {
             throw new ArgumentNullException(nameof(stream));
         }
 
-        var extractor = options is null
-            ? new JsonSingleStreamExtractor<T>(stream)
-            : new JsonSingleStreamExtractor<T>(stream, options);
+        var extractor = new JsonSingleStreamExtractor<T>(stream, options);
         return pipeline.From(extractor);
     }
 }
