@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796061689375,
+  "lastUpdate": 1796418105527,
   "repoUrl": "https://github.com/Chris-Wolfgang/ETL-Json",
   "entries": {
     "BenchmarkDotNet": [
@@ -8850,6 +8850,156 @@ window.BENCHMARK_DATA = {
             "value": 499795.5563151042,
             "unit": "ns",
             "range": "± 8452.973629890732"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "31dec55e23b6ccd8b950bf1f52f2875e8d2104d8",
+          "message": "test: mark ConfigureAwait(false) Boolean mutants as equivalent (#441) (#677)\n\n* test: mark ConfigureAwait(false) Boolean mutants as equivalent (#441)\n\nConfigureAwait(false) -> (true) cannot be observed: the test host has no\nSynchronizationContext, so both continue on the thread pool. Each call gets a\n`// Stryker disable once Boolean` comment. The three loaders' `await foreach`\nstatements hoist the configured enumerable into a local first, because a\ncomment on the foreach statement would also disable the Boolean-class\nmutants inside its body, several of which tests kill.\n\nRefs #441\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* refactor: keep the annotated worker methods under MA0051's 60-line limit (#441)\n\nJsonSingleStreamLoader's finally block moves its writer/buffer disposal into\nReleaseBuffersAsync (formerly ReleaseScratchAsync); two two-line comments in\nJsonMultiStreamExtractor/JsonMultiStreamLoader become one line.\n\nRefs #441\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* test: mark ItemLimit's ConfigureAwait(false) Boolean mutants as equivalent (#441)\n\nThe MoveNextAsync call moves out of the while condition into its own\nstatement so the Stryker comment does not also disable the killed\nnegation of limitReached(). Same order: the limit is still checked before\nthe source is advanced.\n\nRefs #441\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n---------\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-04T15:58:13-05:00",
+          "tree_id": "aac30d42321ab2094323a5d3e8d17a1babdc1e33",
+          "url": "https://github.com/Chris-Wolfgang/ETL-Json/commit/31dec55e23b6ccd8b950bf1f52f2875e8d2104d8"
+        },
+        "date": 1796418102198,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.Etl.Json.Benchmarks.JsonLineExtractorBenchmarks.ExtractAsync(ItemCount: 10)",
+            "value": 7428.930020650228,
+            "unit": "ns",
+            "range": "± 126.50266253347517"
+          },
+          {
+            "name": "Wolfgang.Etl.Json.Benchmarks.JsonLineExtractorBenchmarks.ExtractAsync(ItemCount: 100)",
+            "value": 60934.7509358724,
+            "unit": "ns",
+            "range": "± 213.17399148333482"
+          },
+          {
+            "name": "Wolfgang.Etl.Json.Benchmarks.JsonLineExtractorBenchmarks.ExtractAsync(ItemCount: 1000)",
+            "value": 611051.1233723959,
+            "unit": "ns",
+            "range": "± 1588.0958889452581"
+          },
+          {
+            "name": "Wolfgang.Etl.Json.Benchmarks.JsonLineLoaderBenchmarks.LoadAsync(ItemCount: 10)",
+            "value": 5153.793673197429,
+            "unit": "ns",
+            "range": "± 9.047396064408971"
+          },
+          {
+            "name": "Wolfgang.Etl.Json.Benchmarks.JsonLineLoaderBenchmarks.LoadAsync(ItemCount: 100)",
+            "value": 46087.91532389323,
+            "unit": "ns",
+            "range": "± 157.02583286239133"
+          },
+          {
+            "name": "Wolfgang.Etl.Json.Benchmarks.JsonLineLoaderBenchmarks.LoadAsync(ItemCount: 1000)",
+            "value": 522973.7099609375,
+            "unit": "ns",
+            "range": "± 4572.755692702284"
+          },
+          {
+            "name": "Wolfgang.Etl.Json.Benchmarks.JsonMultiStreamExtractorBenchmarks.ExtractAsync(ItemCount: 10)",
+            "value": 8814.188262939453,
+            "unit": "ns",
+            "range": "± 25.77920784481221"
+          },
+          {
+            "name": "Wolfgang.Etl.Json.Benchmarks.JsonMultiStreamExtractorBenchmarks.ExtractAsync(ItemCount: 100)",
+            "value": 78516.75630696614,
+            "unit": "ns",
+            "range": "± 712.9725100341561"
+          },
+          {
+            "name": "Wolfgang.Etl.Json.Benchmarks.JsonMultiStreamExtractorBenchmarks.ExtractAsync(ItemCount: 1000)",
+            "value": 771118.8095703125,
+            "unit": "ns",
+            "range": "± 5308.2852859236045"
+          },
+          {
+            "name": "Wolfgang.Etl.Json.Benchmarks.JsonMultiStreamLoaderBenchmarks.LoadAsync(ItemCount: 10)",
+            "value": 5649.358622233073,
+            "unit": "ns",
+            "range": "± 46.530497068065756"
+          },
+          {
+            "name": "Wolfgang.Etl.Json.Benchmarks.JsonMultiStreamLoaderBenchmarks.LoadAsync(ItemCount: 100)",
+            "value": 53309.1142578125,
+            "unit": "ns",
+            "range": "± 213.2731059983631"
+          },
+          {
+            "name": "Wolfgang.Etl.Json.Benchmarks.JsonMultiStreamLoaderBenchmarks.LoadAsync(ItemCount: 1000)",
+            "value": 513832.7281901042,
+            "unit": "ns",
+            "range": "± 664.9354170826301"
+          },
+          {
+            "name": "Wolfgang.Etl.Json.Benchmarks.JsonSingleStreamExtractorBenchmarks.ExtractAsync(ItemCount: 10)",
+            "value": 8296.337341308594,
+            "unit": "ns",
+            "range": "± 271.48843159442293"
+          },
+          {
+            "name": "Wolfgang.Etl.Json.Benchmarks.JsonSingleStreamExtractorBenchmarks.ExtractAsync(ItemCount: 100)",
+            "value": 64122.7529703776,
+            "unit": "ns",
+            "range": "± 1138.0056429618312"
+          },
+          {
+            "name": "Wolfgang.Etl.Json.Benchmarks.JsonSingleStreamExtractorBenchmarks.ExtractAsync(ItemCount: 1000)",
+            "value": 610103.8873697916,
+            "unit": "ns",
+            "range": "± 2593.2524789339072"
+          },
+          {
+            "name": "Wolfgang.Etl.Json.Benchmarks.JsonSingleStreamLoaderBenchmarks.LoadAsync(ItemCount: 10)",
+            "value": 5136.347325642903,
+            "unit": "ns",
+            "range": "± 13.195432568119305"
+          },
+          {
+            "name": "Wolfgang.Etl.Json.Benchmarks.JsonSingleStreamLoaderBenchmarks.LoadAsync_CamelCase(ItemCount: 10)",
+            "value": 5986.544431050618,
+            "unit": "ns",
+            "range": "± 23.173467738814065"
+          },
+          {
+            "name": "Wolfgang.Etl.Json.Benchmarks.JsonSingleStreamLoaderBenchmarks.LoadAsync(ItemCount: 100)",
+            "value": 42544.33652750651,
+            "unit": "ns",
+            "range": "± 41.14879102110229"
+          },
+          {
+            "name": "Wolfgang.Etl.Json.Benchmarks.JsonSingleStreamLoaderBenchmarks.LoadAsync_CamelCase(ItemCount: 100)",
+            "value": 43300.385579427086,
+            "unit": "ns",
+            "range": "± 20.801927514737077"
+          },
+          {
+            "name": "Wolfgang.Etl.Json.Benchmarks.JsonSingleStreamLoaderBenchmarks.LoadAsync(ItemCount: 1000)",
+            "value": 487164.77555338544,
+            "unit": "ns",
+            "range": "± 1762.3982426417574"
+          },
+          {
+            "name": "Wolfgang.Etl.Json.Benchmarks.JsonSingleStreamLoaderBenchmarks.LoadAsync_CamelCase(ItemCount: 1000)",
+            "value": 503024.3369140625,
+            "unit": "ns",
+            "range": "± 8111.236775731702"
           }
         ]
       }
