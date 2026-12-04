@@ -605,6 +605,7 @@ public sealed class JsonMultiStreamExtractor<TRecord> : ExtractorBase<TRecord, J
                 JsonLogMessages.ReadingStream(_logger, streamIndex, null);
 
                 var stream = ResolveSourceStream(source, streamIndex);
+                // Stryker disable once Boolean : ConfigureAwait(false) vs (true) is unobservable; the test host has no SynchronizationContext.
                 var (item, failed) = await TryDeserializeStreamAsync(stream, streamIndex, token).ConfigureAwait(false);
                 streamIndex++;
                 if (failed)
@@ -697,6 +698,7 @@ public sealed class JsonMultiStreamExtractor<TRecord> : ExtractorBase<TRecord, J
         JsonException? deserializationEx = null;
         try
         {
+            // Stryker disable once Boolean : ConfigureAwait(false) vs (true) is unobservable; the test host has no SynchronizationContext.
             item = await JsonSerializer.DeserializeAsync(stream, _typeInfo.Value, token).ConfigureAwait(false);
         }
         catch (JsonException ex)
@@ -709,6 +711,7 @@ public sealed class JsonMultiStreamExtractor<TRecord> : ExtractorBase<TRecord, J
 #if NETSTANDARD2_0 || NET462 || NET481
             stream.Dispose();
 #else
+            // Stryker disable once Boolean : ConfigureAwait(false) vs (true) is unobservable; the test host has no SynchronizationContext.
             await stream.DisposeAsync().ConfigureAwait(false);
 #endif
         }

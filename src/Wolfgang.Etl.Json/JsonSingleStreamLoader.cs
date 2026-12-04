@@ -361,7 +361,9 @@ public sealed class JsonSingleStreamLoader<TRecord> : LoaderBase<TRecord, JsonRe
         {
             writer?.WriteStartArray();
 
-            await foreach (var item in ItemLimit.Until(items, () => CurrentItemCount >= MaximumItemCount, token).ConfigureAwait(false))
+            // Stryker disable once Boolean : ConfigureAwait(false) vs (true) is unobservable; the test host has no SynchronizationContext.
+            var limitedItems = ItemLimit.Until(items, () => CurrentItemCount >= MaximumItemCount, token).ConfigureAwait(false);
+            await foreach (var item in limitedItems)
             {
                 token.ThrowIfCancellationRequested();
 
@@ -390,6 +392,7 @@ public sealed class JsonSingleStreamLoader<TRecord> : LoaderBase<TRecord, JsonRe
 
             if (writer is not null && buffer is not null)
             {
+                // Stryker disable once Boolean : ConfigureAwait(false) vs (true) is unobservable; the test host has no SynchronizationContext.
                 await CompleteArrayAsync(writer, buffer, token).ConfigureAwait(false);
             }
 
@@ -400,10 +403,12 @@ public sealed class JsonSingleStreamLoader<TRecord> : LoaderBase<TRecord, JsonRe
         {
             if (writer is not null)
             {
+                // Stryker disable once Boolean : ConfigureAwait(false) vs (true) is unobservable; the test host has no SynchronizationContext.
                 await writer.DisposeAsync().ConfigureAwait(false);
             }
 
             buffer?.Dispose();
+            // Stryker disable once Boolean : ConfigureAwait(false) vs (true) is unobservable; the test host has no SynchronizationContext.
             await ReleaseScratchAsync().ConfigureAwait(false);
         }
     }
@@ -447,9 +452,11 @@ public sealed class JsonSingleStreamLoader<TRecord> : LoaderBase<TRecord, JsonRe
         }
 
         // WriteRawValue leaves its bytes in the writer until flushed; commit them to the buffer before sizing it.
+        // Stryker disable once Boolean : ConfigureAwait(false) vs (true) is unobservable; the test host has no SynchronizationContext.
         await writer.FlushAsync(token).ConfigureAwait(false);
         if (buffer.WrittenCount >= FlushThreshold)
         {
+            // Stryker disable once Boolean : ConfigureAwait(false) vs (true) is unobservable; the test host has no SynchronizationContext.
             await WriteBufferAsync(buffer, token).ConfigureAwait(false);
         }
 
@@ -523,6 +530,7 @@ public sealed class JsonSingleStreamLoader<TRecord> : LoaderBase<TRecord, JsonRe
     {
         if (_scratchWriter is not null)
         {
+            // Stryker disable once Boolean : ConfigureAwait(false) vs (true) is unobservable; the test host has no SynchronizationContext.
             await _scratchWriter.DisposeAsync().ConfigureAwait(false);
             _scratchWriter = null;
         }
@@ -536,8 +544,11 @@ public sealed class JsonSingleStreamLoader<TRecord> : LoaderBase<TRecord, JsonRe
     private async Task CompleteArrayAsync(Utf8JsonWriter writer, ByteBufferWriter buffer, CancellationToken token)
     {
         writer.WriteEndArray();
+        // Stryker disable once Boolean : ConfigureAwait(false) vs (true) is unobservable; the test host has no SynchronizationContext.
         await writer.FlushAsync(token).ConfigureAwait(false);
+        // Stryker disable once Boolean : ConfigureAwait(false) vs (true) is unobservable; the test host has no SynchronizationContext.
         await WriteBufferAsync(buffer, token).ConfigureAwait(false);
+        // Stryker disable once Boolean : ConfigureAwait(false) vs (true) is unobservable; the test host has no SynchronizationContext.
         await _stream.FlushAsync(token).ConfigureAwait(false);
     }
 
@@ -550,6 +561,7 @@ public sealed class JsonSingleStreamLoader<TRecord> : LoaderBase<TRecord, JsonRe
             return;
         }
 
+        // Stryker disable once Boolean : ConfigureAwait(false) vs (true) is unobservable; the test host has no SynchronizationContext.
         await _stream.WriteAsync(buffer.Buffer, offset: 0, count: buffer.WrittenCount, token).ConfigureAwait(false);
         buffer.Clear();
     }

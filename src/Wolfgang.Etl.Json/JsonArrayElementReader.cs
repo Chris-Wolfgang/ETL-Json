@@ -384,6 +384,7 @@ internal sealed class JsonArrayElementReader<TRecord>
         var read = await _stream.ReadAsync(_buffer, _end, _buffer.Length - _end).ConfigureAwait(false);
 #pragma warning restore CA2016, MA0040, S8949
 #else
+        // Stryker disable once Boolean : ConfigureAwait(false) vs (true) is unobservable; the test host has no SynchronizationContext.
         var read = await _stream.ReadAsync(_buffer.AsMemory(_end, _buffer.Length - _end), token).ConfigureAwait(false);
 #endif
         if (read == 0)
