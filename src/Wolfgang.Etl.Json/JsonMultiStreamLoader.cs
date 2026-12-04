@@ -643,7 +643,9 @@ public sealed class JsonMultiStreamLoader<TRecord> : LoaderBase<TRecord, JsonRep
 
         try
         {
-            await foreach (var item in ItemLimit.Until(items, () => CurrentItemCount >= MaximumItemCount, token).ConfigureAwait(false))
+            // Stryker disable once Boolean : ConfigureAwait(false) vs (true) is unobservable; the test host has no SynchronizationContext.
+            var limitedItems = ItemLimit.Until(items, () => CurrentItemCount >= MaximumItemCount, token).ConfigureAwait(false);
+            await foreach (var item in limitedItems)
             {
                 token.ThrowIfCancellationRequested();
 
@@ -665,14 +667,14 @@ public sealed class JsonMultiStreamLoader<TRecord> : LoaderBase<TRecord, JsonRep
                     continue;
                 }
 
-                // Serialized before the destination is created, so a record that fails to serialize (and is
-                // skipped by the error policy) neither opens nor leaves an empty destination behind.
+                // Serialized first, so a record the error policy skips never opens or leaves an empty destination.
                 var bytes = TrySerialize(item);
                 if (bytes is null)
                 {
                     continue;
                 }
 
+                // Stryker disable once Boolean : ConfigureAwait(false) vs (true) is unobservable; the test host has no SynchronizationContext.
                 await WriteToDestinationAsync(item, bytes, streamIndex, token).ConfigureAwait(false);
                 IncrementCurrentItemCount();
                 JsonMetrics.AddLoaded(JsonMetrics.LoadOperationTag, JsonMetrics.JsonMultiStreamComponentTag, RecordTypeTag);
@@ -746,7 +748,9 @@ public sealed class JsonMultiStreamLoader<TRecord> : LoaderBase<TRecord, JsonRep
     {
         try
         {
+            // Stryker disable once Boolean : ConfigureAwait(false) vs (true) is unobservable; the test host has no SynchronizationContext.
             await stream.WriteAsync(bytes, offset: 0, count: bytes.Length, token).ConfigureAwait(false);
+            // Stryker disable once Boolean : ConfigureAwait(false) vs (true) is unobservable; the test host has no SynchronizationContext.
             await stream.FlushAsync(token).ConfigureAwait(false);
         }
         finally
@@ -754,6 +758,7 @@ public sealed class JsonMultiStreamLoader<TRecord> : LoaderBase<TRecord, JsonRep
 #if NETSTANDARD2_0 || NET462 || NET481
             stream.Dispose();
 #else
+            // Stryker disable once Boolean : ConfigureAwait(false) vs (true) is unobservable; the test host has no SynchronizationContext.
             await stream.DisposeAsync().ConfigureAwait(false);
 #endif
         }

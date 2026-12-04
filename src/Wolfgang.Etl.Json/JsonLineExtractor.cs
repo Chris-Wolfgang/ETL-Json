@@ -685,6 +685,7 @@ public sealed class JsonLineExtractor<TRecord> : ExtractorBase<TRecord, JsonRepo
             );
         }
 
+        // Stryker disable once Boolean : ConfigureAwait(false) vs (true) is unobservable; the test host has no SynchronizationContext.
         var probe = _stream.CanSeek && (EnableCheckpointing || StartByteOffset > 0)
             ? await ProbeStreamAsync(token).ConfigureAwait(false)
             : new StreamProbe(Encoding ?? Encoding.UTF8, PreambleLength: 0, NewlineSize: 1);
@@ -718,6 +719,7 @@ public sealed class JsonLineExtractor<TRecord> : ExtractorBase<TRecord, JsonRepo
         var probeStart = StartByteOffset > 0 ? 0 : savedPosition;
         _stream.Seek(probeStart, SeekOrigin.Begin);
         var buffer = new byte[ProbeByteLimit];
+        // Stryker disable once Boolean : ConfigureAwait(false) vs (true) is unobservable; the test host has no SynchronizationContext.
         var bytesRead = await ReadProbeAsync(buffer, token).ConfigureAwait(false);
         _stream.Seek(savedPosition, SeekOrigin.Begin);
 
@@ -787,6 +789,7 @@ public sealed class JsonLineExtractor<TRecord> : ExtractorBase<TRecord, JsonRepo
             var read = await _stream.ReadAsync(buffer, total, buffer.Length - total).ConfigureAwait(false);
 #pragma warning restore CA2016, MA0040, S8949
 #else
+            // Stryker disable once Boolean : ConfigureAwait(false) vs (true) is unobservable; the test host has no SynchronizationContext.
             var read = await _stream.ReadAsync(buffer.AsMemory(total, buffer.Length - total), token).ConfigureAwait(false);
 #endif
             if (read == 0)
