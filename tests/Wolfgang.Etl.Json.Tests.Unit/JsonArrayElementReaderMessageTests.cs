@@ -45,10 +45,18 @@ public class JsonArrayElementReaderMessageTests
         (
             (typeof(NotSupportedException), typeof(NotSupportedException)),
             (
-                Record.Exception(() => stream.Position)?.GetType(),
-                Record.Exception(() => stream.Position = 0)?.GetType()
+                ExceptionTypeOf(stream, static s => _ = s.Position),
+                ExceptionTypeOf(stream, static s => s.Position = 0)
             )
         );
+    }
+
+
+
+    // Passes the stream in rather than capturing it, so no closure can outlive the using scope.
+    private static Type? ExceptionTypeOf(Stream stream, Action<Stream> action)
+    {
+        return Record.Exception(() => action(stream))?.GetType();
     }
 
 
