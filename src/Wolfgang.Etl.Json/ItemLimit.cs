@@ -49,13 +49,21 @@ internal static class ItemLimit
         var enumerator = source.GetAsyncEnumerator(token);
         try
         {
-            while (!limitReached() && await enumerator.MoveNextAsync().ConfigureAwait(false))
+            while (!limitReached())
             {
+                // Stryker disable once Boolean : ConfigureAwait(false) vs (true) is unobservable; the test host has no SynchronizationContext.
+                var hasNext = await enumerator.MoveNextAsync().ConfigureAwait(false);
+                if (!hasNext)
+                {
+                    yield break;
+                }
+
                 yield return enumerator.Current;
             }
         }
         finally
         {
+            // Stryker disable once Boolean : ConfigureAwait(false) vs (true) is unobservable; the test host has no SynchronizationContext.
             await enumerator.DisposeAsync().ConfigureAwait(false);
         }
     }

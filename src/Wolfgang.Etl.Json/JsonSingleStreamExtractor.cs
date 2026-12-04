@@ -486,6 +486,7 @@ public sealed class JsonSingleStreamExtractor<TRecord> : ExtractorBase<TRecord, 
             while (CurrentItemCount < MaximumItemCount)
             {
                 token.ThrowIfCancellationRequested();
+                // Stryker disable once Boolean : ConfigureAwait(false) vs (true) is unobservable; the test host has no SynchronizationContext.
                 var (hasNext, item, caughtEx) = await TryMoveNextAsync(enumerator).ConfigureAwait(false);
                 if (caughtEx is not null)
                 {
@@ -524,6 +525,7 @@ public sealed class JsonSingleStreamExtractor<TRecord> : ExtractorBase<TRecord, 
         }
         finally
         {
+            // Stryker disable once Boolean : ConfigureAwait(false) vs (true) is unobservable; the test host has no SynchronizationContext.
             await CleanupAsync(enumerator).ConfigureAwait(false);
             JsonMetrics.RecordDuration(sw.Elapsed.TotalMilliseconds, JsonMetrics.ExtractOperationTag, JsonMetrics.JsonSingleStreamComponentTag, RecordTypeTag);
         }
@@ -553,6 +555,7 @@ public sealed class JsonSingleStreamExtractor<TRecord> : ExtractorBase<TRecord, 
     {
         try
         {
+            // Stryker disable once Boolean : ConfigureAwait(false) vs (true) is unobservable; the test host has no SynchronizationContext.
             var hasNext = await enumerator.MoveNextAsync().ConfigureAwait(false);
             return (hasNext, hasNext ? enumerator.Current : default, null);
         }
@@ -652,7 +655,9 @@ public sealed class JsonSingleStreamExtractor<TRecord> : ExtractorBase<TRecord, 
     // Disposes the deserialization enumerator, then the file stream this extractor opened (if any).
     private async ValueTask CleanupAsync(IAsyncDisposable enumerator)
     {
+        // Stryker disable once Boolean : ConfigureAwait(false) vs (true) is unobservable; the test host has no SynchronizationContext.
         await enumerator.DisposeAsync().ConfigureAwait(false);
+        // Stryker disable once Boolean : ConfigureAwait(false) vs (true) is unobservable; the test host has no SynchronizationContext.
         await DisposeOwnedStreamAsync().ConfigureAwait(false);
     }
 
