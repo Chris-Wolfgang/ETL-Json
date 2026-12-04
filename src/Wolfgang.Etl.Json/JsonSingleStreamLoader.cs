@@ -401,15 +401,8 @@ public sealed class JsonSingleStreamLoader<TRecord> : LoaderBase<TRecord, JsonRe
         }
         finally
         {
-            if (writer is not null)
-            {
-                // Stryker disable once Boolean : ConfigureAwait(false) vs (true) is unobservable; the test host has no SynchronizationContext.
-                await writer.DisposeAsync().ConfigureAwait(false);
-            }
-
-            buffer?.Dispose();
             // Stryker disable once Boolean : ConfigureAwait(false) vs (true) is unobservable; the test host has no SynchronizationContext.
-            await ReleaseScratchAsync().ConfigureAwait(false);
+            await ReleaseBuffersAsync(writer, buffer).ConfigureAwait(false);
         }
     }
 
@@ -526,8 +519,17 @@ public sealed class JsonSingleStreamLoader<TRecord> : LoaderBase<TRecord, JsonRe
 
 
 
-    private async Task ReleaseScratchAsync()
+    // Disposes the array writer and its buffer (both null on a dry run), then the per-item scratch pair.
+    private async Task ReleaseBuffersAsync(Utf8JsonWriter? writer, ByteBufferWriter? buffer)
     {
+        if (writer is not null)
+        {
+            // Stryker disable once Boolean : ConfigureAwait(false) vs (true) is unobservable; the test host has no SynchronizationContext.
+            await writer.DisposeAsync().ConfigureAwait(false);
+        }
+
+        buffer?.Dispose();
+
         if (_scratchWriter is not null)
         {
             // Stryker disable once Boolean : ConfigureAwait(false) vs (true) is unobservable; the test host has no SynchronizationContext.

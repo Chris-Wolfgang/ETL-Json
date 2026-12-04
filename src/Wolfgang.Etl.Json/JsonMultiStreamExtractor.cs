@@ -594,8 +594,7 @@ public sealed class JsonMultiStreamExtractor<TRecord> : ExtractorBase<TRecord, J
 
         try
         {
-            // The limit is tested before the next source is requested, resolved or read, so a source past
-            // the limit is never touched.
+            // The limit is tested before the next source is requested, so a source past it is never touched.
             using var sources = _sources.GetEnumerator();
             while (CurrentItemCount < MaximumItemCount && sources.MoveNext())
             {

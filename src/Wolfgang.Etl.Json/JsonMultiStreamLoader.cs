@@ -667,8 +667,7 @@ public sealed class JsonMultiStreamLoader<TRecord> : LoaderBase<TRecord, JsonRep
                     continue;
                 }
 
-                // Serialized before the destination is created, so a record that fails to serialize (and is
-                // skipped by the error policy) neither opens nor leaves an empty destination behind.
+                // Serialized first, so a record the error policy skips never opens or leaves an empty destination.
                 var bytes = TrySerialize(item);
                 if (bytes is null)
                 {
