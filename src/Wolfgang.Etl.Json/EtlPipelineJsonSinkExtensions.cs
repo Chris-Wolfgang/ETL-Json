@@ -49,15 +49,14 @@ public static class EtlPipelineJsonSinkExtensions
             throw new ArgumentNullException(nameof(pipeline));
         }
 
+        // Stryker disable once Statement,Block : equivalent; LazyFileStream throws the same ArgumentNullException for a null path.
         if (path is null)
         {
             throw new ArgumentNullException(nameof(path));
         }
 
         var stream = new LazyFileStream(path);
-        var loader = options is null
-            ? new JsonLineLoader<T>(stream)
-            : new JsonLineLoader<T>(stream, options);
+        var loader = new JsonLineLoader<T>(stream, options);
         return pipeline.To(loader).DisposingOwned(stream);
     }
 
@@ -91,14 +90,13 @@ public static class EtlPipelineJsonSinkExtensions
             throw new ArgumentNullException(nameof(pipeline));
         }
 
+        // Stryker disable once Statement,Block : equivalent; the loader constructor throws the same ArgumentNullException for a null stream.
         if (stream is null)
         {
             throw new ArgumentNullException(nameof(stream));
         }
 
-        var loader = options is null
-            ? new JsonLineLoader<T>(stream)
-            : new JsonLineLoader<T>(stream, options);
+        var loader = new JsonLineLoader<T>(stream, options);
         return pipeline.To(loader);
     }
 
@@ -132,15 +130,14 @@ public static class EtlPipelineJsonSinkExtensions
             throw new ArgumentNullException(nameof(pipeline));
         }
 
+        // Stryker disable once Statement,Block : equivalent; LazyFileStream throws the same ArgumentNullException for a null path.
         if (path is null)
         {
             throw new ArgumentNullException(nameof(path));
         }
 
         var stream = new LazyFileStream(path);
-        var loader = options is null
-            ? new JsonSingleStreamLoader<T>(stream)
-            : new JsonSingleStreamLoader<T>(stream, options);
+        var loader = new JsonSingleStreamLoader<T>(stream, options);
         return pipeline.To(loader).DisposingOwned(stream);
     }
 
@@ -174,14 +171,13 @@ public static class EtlPipelineJsonSinkExtensions
             throw new ArgumentNullException(nameof(pipeline));
         }
 
+        // Stryker disable once Statement,Block : equivalent; the loader constructor throws the same ArgumentNullException for a null stream.
         if (stream is null)
         {
             throw new ArgumentNullException(nameof(stream));
         }
 
-        var loader = options is null
-            ? new JsonSingleStreamLoader<T>(stream)
-            : new JsonSingleStreamLoader<T>(stream, options);
+        var loader = new JsonSingleStreamLoader<T>(stream, options);
         return pipeline.To(loader);
     }
 }
