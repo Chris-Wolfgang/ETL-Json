@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796059306507,
+  "lastUpdate": 1796537861184,
   "repoUrl": "https://github.com/Chris-Wolfgang/ETL-Json",
   "entries": {
     "Mutation score": [
@@ -242,6 +242,33 @@ window.BENCHMARK_DATA = {
           {
             "name": "Mutation score (tests/Wolfgang.Etl.Json.Tests.Unit)",
             "value": 87.79,
+            "unit": "%"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang",
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "username": "web-flow",
+            "email": "noreply@github.com"
+          },
+          "id": "d34f3e5a41295fa6c01bd3992cbd09ef26e820dc",
+          "message": "refactor: pass options straight through in the EtlPipeline JSON extensions (#441) (#678)\n\nEach stage's (stream, options) constructor already takes null options and\ndoes exactly what the single-argument constructor does, so the\n'options is null ? new X(stream) : new X(stream, options)' branches go\n(6 surviving Conditional mutants). The path/stream null guards duplicate\nthe constructor's own guard (same exception, same parameter name), so they\nget a 'Stryker disable once Statement,Block' equivalence comment\n(8 surviving Statement mutants).\n\nRefs #441\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-05T17:30:18Z",
+          "url": "https://github.com/Chris-Wolfgang/ETL-Json/commit/d34f3e5a41295fa6c01bd3992cbd09ef26e820dc"
+        },
+        "date": 1796537855085,
+        "tool": "customBiggerIsBetter",
+        "benches": [
+          {
+            "name": "Mutation score (tests/Wolfgang.Etl.Json.Tests.Unit)",
+            "value": 94.25,
             "unit": "%"
           }
         ]
