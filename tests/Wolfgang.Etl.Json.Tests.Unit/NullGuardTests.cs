@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text.Json;
-using System.Text.Json.Serialization.Metadata;
 using Wolfgang.Etl.Abstractions;
 using Wolfgang.Etl.Json.Tests.Unit.TestModels;
 using Xunit;
@@ -72,7 +71,7 @@ public class NullGuardTests
     {
         var ex = Assert.Throws<ArgumentNullException>
         (
-            () => new JsonLineExtractor<PersonRecord>((string)null!, (JsonTypeInfo<PersonRecord>)null!, null, null)
+            () => new JsonLineExtractor<PersonRecord>((string)null!, null!, null, null)
         );
 
         Assert.Equal("path", ex.ParamName);
