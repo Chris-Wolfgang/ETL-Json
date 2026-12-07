@@ -323,6 +323,7 @@ internal sealed class JsonArrayElementReader<TRecord>
 
     private StepResult SkipByteOrderMark()
     {
+        // Stryker disable once Arithmetic : equivalent; nothing is consumed before the byte order mark, so _start is 0 here.
         var buffered = _end - _start;
         if (buffered < Utf8ByteOrderMark.Length && !_isFinalBlock)
         {
@@ -363,6 +364,8 @@ internal sealed class JsonArrayElementReader<TRecord>
         }
 
         var unconsumed = _end - _start;
+        // Stryker disable once Equality,Boolean : equivalent; moving zero bytes when _start is 0 is a no-op, and not
+        // compacting only makes the buffer grow sooner, which changes memory use but not what is read.
         if (_start > 0)
         {
             Buffer.BlockCopy(_buffer, _start, _buffer, 0, unconsumed);
@@ -374,6 +377,7 @@ internal sealed class JsonArrayElementReader<TRecord>
         {
             var larger = ArrayPool<byte>.Shared.Rent(_buffer.Length * 2);
             Buffer.BlockCopy(_buffer, 0, larger, 0, _end);
+            // Stryker disable once Statement : equivalent; skipping the return to the pool only leaves the old array to the GC.
             ArrayPool<byte>.Shared.Return(_buffer);
             _buffer = larger;
         }

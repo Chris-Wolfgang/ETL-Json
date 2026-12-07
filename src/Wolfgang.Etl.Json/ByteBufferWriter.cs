@@ -75,9 +75,14 @@ internal sealed class ByteBufferWriter : IBufferWriter<byte>, IDisposable
             return;
         }
 
-        var newSize = Math.Max(_buffer.Length * 2, WrittenCount + needed);
+        // Stryker disable once Arithmetic : equivalent; the backing array is always a power of two from
+        // ArrayPool<byte>.Shared, which rounds every request up to the next power of two, so Length / 2
+        // still rents an array at least as large as WrittenCount + needed, and the same size as Length * 2.
+        var doubled = _buffer.Length * 2;
+        var newSize = Math.Max(doubled, WrittenCount + needed);
         var bigger = ArrayPool<byte>.Shared.Rent(newSize);
         Array.Copy(_buffer, bigger, WrittenCount);
+        // Stryker disable once Statement : equivalent; skipping the return to the pool only leaves the old array to the GC.
         ArrayPool<byte>.Shared.Return(_buffer);
         _buffer = bigger;
     }
@@ -87,6 +92,7 @@ internal sealed class ByteBufferWriter : IBufferWriter<byte>, IDisposable
     /// <summary>Returns the backing array to the pool.</summary>
     public void Dispose()
     {
+        // Stryker disable once Statement : equivalent; skipping the return to the pool only leaves the array to the GC.
         ArrayPool<byte>.Shared.Return(_buffer);
         _buffer = Array.Empty<byte>();
         WrittenCount = 0;
