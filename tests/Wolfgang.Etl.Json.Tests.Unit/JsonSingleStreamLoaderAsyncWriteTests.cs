@@ -56,15 +56,15 @@ public class JsonSingleStreamLoaderAsyncWriteTests
         var writesBeforeSecondItem = -1;
         var sut = new JsonSingleStreamLoader<PersonRecord>(stream);
 
-        await sut.LoadAsync(Items());
+        await sut.LoadAsync(Items(stream));
 
         Assert.Equal(1, writesBeforeSecondItem);
 
-        async IAsyncEnumerable<PersonRecord> Items()
+        async IAsyncEnumerable<PersonRecord> Items(AsyncOnlyStream destination)
         {
             yield return record;
             await Task.Yield();
-            writesBeforeSecondItem = stream.AsyncWrites;
+            writesBeforeSecondItem = destination.AsyncWrites;
             yield return record;
         }
     }
