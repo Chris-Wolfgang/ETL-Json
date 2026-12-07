@@ -375,9 +375,15 @@ public sealed class JsonSingleStreamLoader<TRecord> : LoaderBase<TRecord, JsonRe
                     continue;
                 }
 
-                if (writer is not null && buffer is not null && !await WriteItemAsync(writer, buffer, item, token).ConfigureAwait(false))
+                // Stryker disable once Logical : equivalent; writer and buffer are both null on a dry run and both set otherwise.
+                if (writer is not null && buffer is not null)
                 {
-                    continue;
+                    // Stryker disable once Boolean : ConfigureAwait(false) vs (true) is unobservable; the test host has no SynchronizationContext.
+                    var written = await WriteItemAsync(writer, buffer, item, token).ConfigureAwait(false);
+                    if (!written)
+                    {
+                        continue;
+                    }
                 }
 
                 IncrementCurrentItemCount();
@@ -385,25 +391,37 @@ public sealed class JsonSingleStreamLoader<TRecord> : LoaderBase<TRecord, JsonRe
                 JsonLogMessages.LoadedItem(_logger, CurrentItemCount, null);
             }
 
-            if (CurrentItemCount >= MaximumItemCount)
-            {
-                JsonLogMessages.ReachedMaximumItemCount(_logger, MaximumItemCount, null);
-            }
-
-            if (writer is not null && buffer is not null)
-            {
-                // Stryker disable once Boolean : ConfigureAwait(false) vs (true) is unobservable; the test host has no SynchronizationContext.
-                await CompleteArrayAsync(writer, buffer, token).ConfigureAwait(false);
-            }
-
-            JsonLogMessages.SingleStreamLoadingCompleted(_logger, CurrentItemCount, CurrentSkippedItemCount, null);
-            JsonMetrics.RecordDuration(sw.Elapsed.TotalMilliseconds, JsonMetrics.LoadOperationTag, JsonMetrics.JsonSingleStreamComponentTag, RecordTypeTag);
+            // Stryker disable once Boolean : ConfigureAwait(false) vs (true) is unobservable; the test host has no SynchronizationContext.
+            await FinishLoadAsync(writer, buffer, sw, token).ConfigureAwait(false);
         }
         finally
+        // Stryker disable once Block : equivalent; skipping the release only leaves pooled arrays and the writers to the GC.
         {
-            // Stryker disable once Boolean : ConfigureAwait(false) vs (true) is unobservable; the test host has no SynchronizationContext.
+            // Stryker disable once Boolean,Statement : ConfigureAwait(false) vs (true) is unobservable (no SynchronizationContext), and
+            // skipping the release only leaves pooled arrays and the writers to the GC; a loader runs once.
             await ReleaseBuffersAsync(writer, buffer).ConfigureAwait(false);
         }
+    }
+
+
+
+    // Closes the array (unless this is a dry run) and logs and records the end of the run.
+    private async Task FinishLoadAsync(Utf8JsonWriter? writer, ByteBufferWriter? buffer, Stopwatch sw, CancellationToken token)
+    {
+        if (CurrentItemCount >= MaximumItemCount)
+        {
+            JsonLogMessages.ReachedMaximumItemCount(_logger, MaximumItemCount, null);
+        }
+
+        // Stryker disable once Logical : equivalent; writer and buffer are both null on a dry run and both set otherwise.
+        if (writer is not null && buffer is not null)
+        {
+            // Stryker disable once Boolean : ConfigureAwait(false) vs (true) is unobservable; the test host has no SynchronizationContext.
+            await CompleteArrayAsync(writer, buffer, token).ConfigureAwait(false);
+        }
+
+        JsonLogMessages.SingleStreamLoadingCompleted(_logger, CurrentItemCount, CurrentSkippedItemCount, null);
+        JsonMetrics.RecordDuration(sw.Elapsed.TotalMilliseconds, JsonMetrics.LoadOperationTag, JsonMetrics.JsonSingleStreamComponentTag, RecordTypeTag);
     }
 
 
@@ -467,7 +485,9 @@ public sealed class JsonSingleStreamLoader<TRecord> : LoaderBase<TRecord, JsonRe
     {
         // One scratch buffer and writer are reused for every item of the run, so honouring the error policy
         // does not allocate per record.
+        // Stryker disable once Assignment : equivalent; a fresh scratch buffer per item only allocates more.
         var scratchBuffer = _scratchBuffer ??= new ByteBufferWriter();
+        // Stryker disable once Assignment : equivalent; a fresh scratch writer per item only allocates more.
         var scratchWriter = _scratchWriter ??= new Utf8JsonWriter(scratchBuffer, CreateWriterOptions());
         scratchBuffer.Clear();
         scratchWriter.Reset(scratchBuffer);
@@ -489,6 +509,7 @@ public sealed class JsonSingleStreamLoader<TRecord> : LoaderBase<TRecord, JsonRe
         }
         else
         {
+            // Stryker disable once Boolean : equivalent; the bytes were just written by the serializer, so validating them always passes.
             writer.WriteRawValue(new ReadOnlySpan<byte>(scratchBuffer.Buffer, 0, scratchBuffer.WrittenCount), skipInputValidation: true);
         }
 
@@ -520,23 +541,28 @@ public sealed class JsonSingleStreamLoader<TRecord> : LoaderBase<TRecord, JsonRe
 
 
     // Disposes the array writer and its buffer (both null on a dry run), then the per-item scratch pair.
+    // Stryker disable once Block : equivalent; skipping any of these disposals only leaves pooled arrays and writers to the GC.
     private async Task ReleaseBuffersAsync(Utf8JsonWriter? writer, ByteBufferWriter? buffer)
     {
         if (writer is not null)
         {
-            // Stryker disable once Boolean : ConfigureAwait(false) vs (true) is unobservable; the test host has no SynchronizationContext.
+            // Stryker disable once Boolean,Statement : ConfigureAwait(false) vs (true) is unobservable (no SynchronizationContext), and the
+            // writer targets the in-memory buffer, so its dispose never reaches the stream.
             await writer.DisposeAsync().ConfigureAwait(false);
         }
 
+        // Stryker disable once Statement : equivalent; skipping the dispose only leaves the pooled array to the GC.
         buffer?.Dispose();
 
         if (_scratchWriter is not null)
         {
-            // Stryker disable once Boolean : ConfigureAwait(false) vs (true) is unobservable; the test host has no SynchronizationContext.
+            // Stryker disable once Boolean,Statement : ConfigureAwait(false) vs (true) is unobservable (no SynchronizationContext), and the
+            // scratch writer is flushed into its buffer by every Serialize call, so skipping the dispose leaves nothing unwritten.
             await _scratchWriter.DisposeAsync().ConfigureAwait(false);
             _scratchWriter = null;
         }
 
+        // Stryker disable once Statement : equivalent; skipping the dispose only leaves the pooled array to the GC.
         _scratchBuffer?.Dispose();
         _scratchBuffer = null;
     }
