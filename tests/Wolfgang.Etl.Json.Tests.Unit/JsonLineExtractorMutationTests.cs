@@ -338,6 +338,41 @@ public class JsonLineExtractorMutationTests
 
 
     [Fact]
+    public async Task ExtractAsync_when_a_seekable_stream_holds_only_a_UTF16_byte_order_mark_yields_nothing()
+    {
+        // Two bytes are too few for the four-byte UTF-32 LE mark, whose first two bytes are the same FF FE.
+        var sut = new JsonLineExtractor<PersonRecord>
+        (
+            new MemoryStream(Encoding.Unicode.GetPreamble()),
+            new JsonLineExtractorOptions { EnableCheckpointing = true }
+        );
+
+        var items = await ExtractAllAsync(sut);
+
+        Assert.Empty(items);
+    }
+
+
+
+    [Fact]
+    public async Task ExtractAsync_when_resuming_decodes_from_the_offset_with_the_encoding_of_the_head()
+    {
+        // The head is UTF-8. The bytes at the resume offset look like a UTF-16 LE byte-order mark and line;
+        // they are still read as UTF-8, where they are not valid JSON.
+        var head = Encoding.UTF8.GetPreamble().Concat(Encoding.UTF8.GetBytes(Lines[0] + "\n")).ToArray();
+        var bytes = head.Concat(Encoding.Unicode.GetPreamble()).Concat(Encoding.Unicode.GetBytes(Lines[1])).ToArray();
+        var sut = new JsonLineExtractor<PersonRecord>
+        (
+            new MemoryStream(bytes),
+            new JsonLineExtractorOptions { StartByteOffset = head.Length }
+        );
+
+        await Assert.ThrowsAnyAsync<JsonException>(() => ExtractAllAsync(sut));
+    }
+
+
+
+    [Fact]
     public async Task ExtractAsync_when_an_explicit_Encoding_is_set_does_not_switch_to_the_streams_byte_order_mark()
     {
         var bytes = Encoding.Unicode.GetPreamble().Concat(Encoding.Unicode.GetBytes(Lines[0])).ToArray();

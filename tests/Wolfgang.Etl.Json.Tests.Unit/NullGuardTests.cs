@@ -67,6 +67,29 @@ public class NullGuardTests
 
 
     [Fact]
+    public void JsonLineExtractor_path_and_typeInfo_ctor_when_both_are_null_names_path()
+    {
+        var ex = Assert.Throws<ArgumentNullException>
+        (
+            () => new JsonLineExtractor<PersonRecord>((string)null!, null!, null, null)
+        );
+
+        Assert.Equal("path", ex.ParamName);
+    }
+
+
+
+    [Fact]
+    public void JsonLineExtractor_path_ctor_with_a_record_when_both_are_null_names_path()
+    {
+        var ex = Assert.Throws<ArgumentNullException>(() => new JsonLineExtractor<PersonRecord>((string)null!, (JsonLineExtractorOptions)null!));
+
+        Assert.Equal("path", ex.ParamName);
+    }
+
+
+
+    [Fact]
     public void JsonSingleStreamExtractor_path_ctor_when_path_is_null_throws_ArgumentNullException()
     {
         var ex = Assert.Throws<ArgumentNullException>(() => new JsonSingleStreamExtractor<PersonRecord>((string)null!));
