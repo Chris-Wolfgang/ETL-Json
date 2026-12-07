@@ -114,7 +114,7 @@ public class NullGuardTests
     {
         var ex = Assert.Throws<ArgumentNullException>
         (
-            () => new JsonSingleStreamExtractor<PersonRecord>((string)null!, (JsonTypeInfo<PersonRecord>)null!, null, null)
+            () => new JsonSingleStreamExtractor<PersonRecord>((string)null!, null!, null, null)
         );
 
         Assert.Equal("path", ex.ParamName);
