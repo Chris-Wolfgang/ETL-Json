@@ -35,9 +35,9 @@
                       Condition="'$(TargetFramework)' != 'netcoreapp3.1' And '$(TargetFramework)' != 'net5.0' And '$(TargetFramework)' != 'net6.0' And '$(TargetFramework)' != 'net7.0' And '$(TargetFramework)' != 'net8.0' And '$(TargetFramework)' != 'net9.0'" />
     <PackageReference Include="System.Linq.Async" Version="7.0.1" />
     <PackageReference Include="System.Text.Json" Version="11.0.0" />
-    <PackageReference Include="Wolfgang.Etl.TestKit" Version="0.28.0" />
-    <PackageReference Include="Wolfgang.Etl.TestKit.Xunit" Version="0.28.0" />
-    <PackageReference Include="Wolfgang.Etl.ErrorPolicies" Version="0.28.0" />
+    <PackageReference Include="Wolfgang.Etl.TestKit" Version="0.29.0" />
+    <PackageReference Include="Wolfgang.Etl.TestKit.Xunit" Version="0.29.0" />
+    <PackageReference Include="Wolfgang.Etl.ErrorPolicies" Version="0.29.0" />
     <PackageReference Include="xunit" Version="2.9.3" />
     <!--
       xunit.runner.visualstudio 2.8.2 ships build/lib assets for net462 and net6.0 ONLY, so the
