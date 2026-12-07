@@ -111,6 +111,7 @@ internal sealed class LazyFileStream : Stream
             _file?.Dispose();
         }
 
+        // Stryker disable once Statement : equivalent; Stream.Dispose(bool) does nothing in the base class.
         base.Dispose(disposing);
     }
 

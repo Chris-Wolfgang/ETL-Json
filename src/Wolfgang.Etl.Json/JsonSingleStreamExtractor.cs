@@ -123,6 +123,7 @@ public sealed class JsonSingleStreamExtractor<TRecord> : ExtractorBase<TRecord, 
         ILogger<JsonSingleStreamExtractor<TRecord>>? logger = null
     )
     {
+        // Stryker disable once Statement,Block : equivalent; FileStreams.OpenRead throws the same ArgumentNullException for a null path.
         if (path is null)
         {
             throw new ArgumentNullException(nameof(path));
@@ -491,6 +492,8 @@ public sealed class JsonSingleStreamExtractor<TRecord> : ExtractorBase<TRecord, 
                 if (caughtEx is not null)
                 {
                     stoppedOnError = HandleDeserializationError(caughtEx);
+                    // Stryker disable once Statement : equivalent; the element reader has finished after it threw, so the next
+                    // TryMoveNextAsync reports no more elements and the loop ends there.
                     break;
                 }
 
@@ -516,11 +519,6 @@ public sealed class JsonSingleStreamExtractor<TRecord> : ExtractorBase<TRecord, 
                 JsonMetrics.AddExtracted(JsonMetrics.ExtractOperationTag, JsonMetrics.JsonSingleStreamComponentTag, RecordTypeTag);
                 JsonLogMessages.ExtractedItem(_logger, CurrentItemCount, null);
                 yield return item;
-            }
-
-            if (CurrentItemCount >= MaximumItemCount)
-            {
-                JsonLogMessages.ReachedMaximumItemCount(_logger, MaximumItemCount, null);
             }
         }
         finally
@@ -557,10 +555,12 @@ public sealed class JsonSingleStreamExtractor<TRecord> : ExtractorBase<TRecord, 
         {
             // Stryker disable once Boolean : ConfigureAwait(false) vs (true) is unobservable; the test host has no SynchronizationContext.
             var hasNext = await enumerator.MoveNextAsync().ConfigureAwait(false);
+            // Stryker disable once Conditional : equivalent; a finished async iterator's Current is default.
             return (hasNext, hasNext ? enumerator.Current : default, null);
         }
         catch (JsonException ex)
         {
+            // Stryker disable once Boolean : equivalent; the caller checks the exception before hasNext.
             return (false, default, ex);
         }
     }
@@ -568,12 +568,18 @@ public sealed class JsonSingleStreamExtractor<TRecord> : ExtractorBase<TRecord, 
 
 
     /// <summary>
-    /// Logs how the run ended. A malformed element that the error policy did not turn into an
-    /// exception still ends the run, because the streaming reader cannot resume past it,
-    /// so that case is a warning rather than a normal completion.
+    /// Logs how the run ended, including whether it reached
+    /// <see cref="ExtractorBase{TSource, TProgress}.MaximumItemCount"/>. A malformed element that the error
+    /// policy did not turn into an exception still ends the run, because the streaming reader cannot resume
+    /// past it, so that case is a warning rather than a normal completion.
     /// </summary>
     private void LogCompletion(bool stoppedOnError)
     {
+        if (CurrentItemCount >= MaximumItemCount)
+        {
+            JsonLogMessages.ReachedMaximumItemCount(_logger, MaximumItemCount, null);
+        }
+
         if (stoppedOnError)
         {
             JsonLogMessages.SingleStreamExtractionStoppedOnError(_logger, CurrentItemCount, CurrentErrorItemCount, null);
@@ -598,7 +604,8 @@ public sealed class JsonSingleStreamExtractor<TRecord> : ExtractorBase<TRecord, 
     {
         var context = new ItemErrorContext
         (
-            CurrentItemCount + CurrentSkippedItemCount + CurrentErrorItemCount + 1,
+            // No earlier element can have failed: the run stops at its first malformed element.
+            CurrentItemCount + CurrentSkippedItemCount + 1,
             ex,
             rawContent: null
         );
@@ -655,7 +662,8 @@ public sealed class JsonSingleStreamExtractor<TRecord> : ExtractorBase<TRecord, 
     // Disposes the deserialization enumerator, then the file stream this extractor opened (if any).
     private async ValueTask CleanupAsync(IAsyncDisposable enumerator)
     {
-        // Stryker disable once Boolean : ConfigureAwait(false) vs (true) is unobservable; the test host has no SynchronizationContext.
+        // Stryker disable once Boolean,Statement : ConfigureAwait(false) vs (true) is unobservable (no SynchronizationContext), and
+        // disposing the element reader only returns its pooled buffer.
         await enumerator.DisposeAsync().ConfigureAwait(false);
         // Stryker disable once Boolean : ConfigureAwait(false) vs (true) is unobservable; the test host has no SynchronizationContext.
         await DisposeOwnedStreamAsync().ConfigureAwait(false);
