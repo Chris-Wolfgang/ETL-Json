@@ -181,6 +181,7 @@ public sealed class JsonLineExtractor<TRecord> : ExtractorBase<TRecord, JsonRepo
         ILogger<JsonLineExtractor<TRecord>>? logger = null
     )
     {
+        // Stryker disable once Statement,Block : equivalent; FileStreams.OpenRead throws the same ArgumentNullException for a null path.
         if (path is null)
         {
             throw new ArgumentNullException(nameof(path));
@@ -650,9 +651,11 @@ public sealed class JsonLineExtractor<TRecord> : ExtractorBase<TRecord, JsonRepo
     private void AdvanceByteOffset(int lineBytes)
     {
         var next = Interlocked.Add(ref _currentByteOffset, lineBytes);
+        // Stryker disable once Equality : equivalent; a zero-byte line leaves the offset where it was, which never passes the end.
         if (lineBytes > 0 && _stream.CanSeek)
         {
             var length = _stream.Length;
+            // Stryker disable once Equality : equivalent; clamping an offset that equals the length leaves it unchanged.
             if (next > length)
             {
                 Interlocked.Exchange(ref _currentByteOffset, length);
@@ -685,7 +688,9 @@ public sealed class JsonLineExtractor<TRecord> : ExtractorBase<TRecord, JsonRepo
             );
         }
 
-        // Stryker disable once Boolean : ConfigureAwait(false) vs (true) is unobservable; the test host has no SynchronizationContext.
+        // Stryker disable once Boolean,Equality : ConfigureAwait(false) vs (true) is unobservable (no SynchronizationContext), and
+        // probing a seekable stream when neither checkpointing nor resuming only reads and restores its head; the probe
+        // result then feeds only the checkpoint offset, which CurrentByteOffset does not expose without checkpointing.
         var probe = _stream.CanSeek && (EnableCheckpointing || StartByteOffset > 0)
             ? await ProbeStreamAsync(token).ConfigureAwait(false)
             : new StreamProbe(Encoding ?? Encoding.UTF8, PreambleLength: 0, NewlineSize: 1);
@@ -781,6 +786,7 @@ public sealed class JsonLineExtractor<TRecord> : ExtractorBase<TRecord, JsonRepo
     private async Task<int> ReadProbeAsync(byte[] buffer, CancellationToken token)
     {
         var total = 0;
+        // Stryker disable once Equality : equivalent; one more pass with a full buffer reads zero bytes and breaks out.
         while (total < buffer.Length)
         {
 #if NETSTANDARD2_0 || NET462 || NET481
