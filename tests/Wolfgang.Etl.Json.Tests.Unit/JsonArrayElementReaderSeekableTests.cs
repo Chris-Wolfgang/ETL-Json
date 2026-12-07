@@ -85,6 +85,23 @@ public class JsonArrayElementReaderSeekableTests
 
 
     [Fact]
+    public async Task ReadAsync_when_the_stream_can_seek_and_an_element_is_malformed_rewinds_to_where_it_started()
+    {
+        var prefix = Encoding.UTF8.GetBytes("ignored prefix");
+        var body = Encoding.UTF8.GetBytes("[" + Good + ",{bad}]");
+        using var stream = new PositionRecordingStream(prefix.Concat(body).ToArray());
+        stream.Position = prefix.Length;
+        stream.PositionsSet.Clear();
+        var sut = new JsonArrayElementReader<PersonRecord>(stream, TestJsonContext.Default.PersonRecord);
+
+        await Assert.ThrowsAnyAsync<JsonException>(async () => await sut.ReadAsync(CancellationToken.None).ToListAsync());
+
+        Assert.Equal(new long[] { prefix.Length }, stream.PositionsSet);
+    }
+
+
+
+    [Fact]
     public async Task ReadAsync_when_the_array_is_not_valid_JSON_throws_JsonException()
     {
         await Assert.ThrowsAnyAsync<JsonException>(() => ReadAllAsync(ToStream("[" + Good + " " + Good + "]")));
@@ -120,4 +137,33 @@ public class JsonArrayElementReaderSeekableTests
 
 
     private static MemoryStream ToStream(string text) => new(Encoding.UTF8.GetBytes(text));
+
+
+
+    /// <summary>
+    /// A seekable stream that records every value assigned to <see cref="Position"/>.
+    /// </summary>
+    private sealed class PositionRecordingStream : MemoryStream
+    {
+        public PositionRecordingStream(byte[] bytes)
+            : base(bytes)
+        {
+        }
+
+
+
+        public List<long> PositionsSet { get; } = new();
+
+
+
+        public override long Position
+        {
+            get => base.Position;
+            set
+            {
+                PositionsSet.Add(value);
+                base.Position = value;
+            }
+        }
+    }
 }

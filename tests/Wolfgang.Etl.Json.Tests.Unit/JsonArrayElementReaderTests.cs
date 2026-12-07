@@ -176,6 +176,32 @@ public class JsonArrayElementReaderTests
 
 
     [Fact]
+    public async Task ReadAsync_when_content_follows_the_array_in_a_later_read_throws_JsonException()
+    {
+        // The first read ends right after the closing bracket, so the trailing content arrives only on the next read.
+        var head = "[" + Good + "]";
+        var bytes = Encoding.UTF8.GetBytes(head + " [ ]");
+
+        await Assert.ThrowsAnyAsync<JsonException>(() => ReadAllAsync(new TrickleStream(bytes, head.Length)));
+    }
+
+
+
+    [Fact]
+    public async Task ReadAsync_when_the_first_read_holds_exactly_three_bytes_and_a_whole_element_yields_it_without_reading_again()
+    {
+        // Three bytes are enough to rule out a byte order mark, so the reader must not wait for more data.
+        using var stream = new TrickleStream(Encoding.UTF8.GetBytes("[{},{}]"), 3);
+        var sut = new JsonArrayElementReader<PersonRecord>(stream, TestJsonContext.Default.PersonRecord);
+        await using var enumerator = sut.ReadAsync(CancellationToken.None).GetAsyncEnumerator();
+
+        Assert.True(await enumerator.MoveNextAsync());
+        Assert.Equal(1, stream.ReadCount);
+    }
+
+
+
+    [Fact]
     public async Task ReadAsync_when_token_is_cancelled_throws_OperationCanceledException()
     {
         using var cts = new CancellationTokenSource();
@@ -245,23 +271,36 @@ public class JsonArrayElementReaderTests
 
 
 
+        public int ReadCount { get; private set; }
+
+
+
 
         public override bool CanSeek => false;
 
 
 
-        public override Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken) =>
-            base.ReadAsync(buffer, offset, Math.Min(count, _chunk), cancellationToken);
+        public override Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken)
+        {
+            ReadCount++;
+            return base.ReadAsync(buffer, offset, Math.Min(count, _chunk), cancellationToken);
+        }
 
 
 
 #if NETCOREAPP3_1 || NET5_0
         // MemoryStream names this parameter 'destination' up to net5.0 and 'buffer' from net6.0 (S927).
-        public override ValueTask<int> ReadAsync(Memory<byte> destination, CancellationToken cancellationToken = default) =>
-            base.ReadAsync(destination.Slice(0, Math.Min(destination.Length, _chunk)), cancellationToken);
+        public override ValueTask<int> ReadAsync(Memory<byte> destination, CancellationToken cancellationToken = default)
+        {
+            ReadCount++;
+            return base.ReadAsync(destination.Slice(0, Math.Min(destination.Length, _chunk)), cancellationToken);
+        }
 #elif !NETFRAMEWORK
-        public override ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default) =>
-            base.ReadAsync(buffer.Slice(0, Math.Min(buffer.Length, _chunk)), cancellationToken);
+        public override ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
+        {
+            ReadCount++;
+            return base.ReadAsync(buffer.Slice(0, Math.Min(buffer.Length, _chunk)), cancellationToken);
+        }
 #endif
     }
 }
