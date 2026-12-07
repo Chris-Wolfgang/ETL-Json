@@ -20,6 +20,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Security
 
 
+## [0.12.0] - 2026-12-07
+
+### Added
+
+- Add a `net11.0` build of the package (the existing targets are unchanged). (#579)
+
+### Fixed
+
+- `JsonLineExtractor` resumed from `StartByteOffset` no longer drops a U+FEFF character at the resume offset, which left every later `CurrentByteOffset` of the run 3 bytes short; that line is now read as content, as in a fresh run. (#682)
+
+### Internal
+
+- `PackageValidationBaselineVersion` advances to 0.11.0 now that the package is on the NuGet CDN, so the next release validates its API surface against what actually shipped. (#644)
+- Mark the buffer-pool and buffer-compaction mutants in `ByteBufferWriter` and `JsonArrayElementReader` as equivalent, and add tests that kill three surviving `JsonArrayElementReader` mutants. (#441)
+- Mark the `ConfigureAwait(false)` arguments in the extractors, loaders and array-element reader as equivalent mutants for Stryker; no behaviour change. (#441)
+- The single- and multi-stream extractors drop a private options helper that only null-checked; each constructor keeps the same `ArgumentNullException` for a missing `options`. (#441)
+- Mark the offset-clamping, probe and null-path mutants in `JsonLineExtractor` as equivalent, and add tests that pin how it detects encodings and orders its argument checks. (#441)
+- The `EtlPipeline` JSON source and sink extensions pass `options` straight to the stage constructor instead of branching on null; no behaviour change. (#441)
+- Remove a redundant empty `default` section from the array-element reader's step loop (InspectCode RedundantEmptySwitchSection). (#639)
+- Mark the cleanup, null-path and error-path mutants in `JsonSingleStreamExtractor` and `LazyFileStream` as equivalent, drop an always-zero error count from the malformed-element item number, and pin which argument the path constructors name when several are null. (#441)
+- Mark the dry-run, pooled-buffer and dispose mutants in `JsonSingleStreamLoader` as equivalent, and test that the array is written to the stream once the buffer reaches the flush threshold. (#441)
+
 ## [0.11.0] - 2026-11-23
 
 ### Added
@@ -425,7 +447,9 @@ baseline with the intentional removals waived in `CompatibilitySuppressions.xml`
 - Cached the default `JsonSerializerOptions` and log operation-name strings as
   static fields; sealed the extractor and loader classes.
 
-[Unreleased]: https://github.com/Chris-Wolfgang/ETL-Json/compare/v0.10.0...HEAD
+[Unreleased]: https://github.com/Chris-Wolfgang/ETL-Json/compare/v0.12.0...HEAD
+[0.12.0]: https://github.com/Chris-Wolfgang/ETL-Json/compare/v0.11.0...v0.12.0
+[0.11.0]: https://github.com/Chris-Wolfgang/ETL-Json/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/Chris-Wolfgang/ETL-Json/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/Chris-Wolfgang/ETL-Json/compare/v0.8.1...v0.9.0
 [0.8.1]: https://github.com/Chris-Wolfgang/ETL-Json/compare/v0.8.0...v0.8.1
