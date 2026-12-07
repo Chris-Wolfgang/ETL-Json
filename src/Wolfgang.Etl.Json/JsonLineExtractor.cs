@@ -53,6 +53,8 @@ public sealed class JsonLineExtractor<TRecord> : ExtractorBase<TRecord, JsonRepo
 
     // How far ahead the checkpoint probe looks for the first line terminator.
     private const int ProbeByteLimit = 64 * 1024;
+    private const int BigEndianUnicodeCodePage = 1201;
+    private const int BigEndianUtf32CodePage = 12001;
 
 
 
@@ -546,19 +548,22 @@ public sealed class JsonLineExtractor<TRecord> : ExtractorBase<TRecord, JsonRepo
 
 
     /// <summary>
-    /// Creates the <see cref="StreamReader"/> for the underlying stream, decoding with the explicit
-    /// <see cref="Encoding"/> when one is set, else with the byte-order mark it detects, else with
-    /// <paramref name="resumeEncoding"/> when resuming past the mark.
+    /// Creates the <see cref="StreamReader"/> for the underlying stream: when resuming, with
+    /// <paramref name="resumeEncoding"/>; otherwise with the explicit <see cref="Encoding"/> when one is set,
+    /// else with the byte-order mark it detects.
     /// </summary>
     /// <param name="resumeEncoding">
-    /// The encoding detected from the head of the stream when resuming mid-stream; there is no
-    /// byte-order mark at the resume offset, so the reader cannot detect it there itself.
+    /// The encoding in force for the stream (the explicit <see cref="Encoding"/>, or the one detected from the
+    /// head of the stream) when resuming mid-stream; there is no byte-order mark at the resume offset, so the
+    /// reader must neither detect one there nor skip the encoding's own preamble.
     /// </param>
     private StreamReader CreateStreamReader(Encoding? resumeEncoding)
     {
-        if (Encoding is null && resumeEncoding is not null)
+        if (resumeEncoding is not null)
         {
-            return new StreamReader(_stream, resumeEncoding, detectEncodingFromByteOrderMarks: false, bufferSize: 1024, leaveOpen: !_ownsStream);
+            // Bytes at the resume offset that look like a byte-order mark are content (a U+FEFF character),
+            // and the checkpoint offsets count them, so the reader must not skip them.
+            return new StreamReader(_stream, WithoutPreamble(resumeEncoding), detectEncodingFromByteOrderMarks: false, bufferSize: 1024, leaveOpen: !_ownsStream);
         }
 
 #if NETSTANDARD2_0 || NET462 || NET481
@@ -759,6 +764,24 @@ public sealed class JsonLineExtractor<TRecord> : ExtractorBase<TRecord, JsonRepo
         }
 
         return (Encoding.UTF8, 0);
+    }
+
+
+
+    /// <summary>
+    /// Returns an equivalent of <paramref name="encoding"/> without a preamble, so a <see cref="StreamReader"/>
+    /// does not skip one. Encodings other than the UTF-8, UTF-16 and UTF-32 ones are returned unchanged.
+    /// </summary>
+    private static Encoding WithoutPreamble(Encoding encoding)
+    {
+        var throwOnInvalid = encoding.DecoderFallback is DecoderExceptionFallback;
+        return encoding switch
+        {
+            UTF8Encoding => new UTF8Encoding(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: throwOnInvalid),
+            UnicodeEncoding => new UnicodeEncoding(bigEndian: encoding.CodePage == BigEndianUnicodeCodePage, byteOrderMark: false, throwOnInvalidBytes: throwOnInvalid),
+            UTF32Encoding => new UTF32Encoding(bigEndian: encoding.CodePage == BigEndianUtf32CodePage, byteOrderMark: false, throwOnInvalidCharacters: throwOnInvalid),
+            _ => encoding,
+        };
     }
 
 
