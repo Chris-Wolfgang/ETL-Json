@@ -45,6 +45,33 @@ public class JsonSingleStreamLoaderAsyncWriteTests
 
 
     [Fact]
+    public async Task LoadAsync_when_the_buffer_reaches_exactly_the_flush_threshold_writes_it_before_the_next_item()
+    {
+        // 32 KiB is the loader's flush threshold; "[" plus this one record fills the buffer to exactly that size.
+        const int flushThreshold = 32 * 1024;
+        var template = JsonSerializer.SerializeToUtf8Bytes(new PersonRecord { FirstName = string.Empty, LastName = "L" });
+        var record = new PersonRecord { FirstName = new string('x', flushThreshold - 1 - template.Length), LastName = "L" };
+        Assert.Equal(flushThreshold - 1, JsonSerializer.SerializeToUtf8Bytes(record).Length);
+        using var stream = new AsyncOnlyStream();
+        var writesBeforeSecondItem = -1;
+        var sut = new JsonSingleStreamLoader<PersonRecord>(stream);
+
+        await sut.LoadAsync(Items(stream));
+
+        Assert.Equal(1, writesBeforeSecondItem);
+
+        async IAsyncEnumerable<PersonRecord> Items(AsyncOnlyStream destination)
+        {
+            yield return record;
+            await Task.Yield();
+            writesBeforeSecondItem = destination.AsyncWrites;
+            yield return record;
+        }
+    }
+
+
+
+    [Fact]
     public async Task LoadAsync_when_dry_run_writes_nothing()
     {
         using var stream = new AsyncOnlyStream();
