@@ -584,6 +584,8 @@ public sealed class JsonSingleStreamLoader<TRecord> : LoaderBase<TRecord, JsonRe
 
     private async Task WriteBufferAsync(ByteBufferWriter buffer, CancellationToken token)
     {
+        // Stryker disable once Block,Statement : unreachable; both callers write first (WriteItemAsync only past FlushThreshold,
+        // CompleteArrayAsync after the closing bracket), so the buffer is never empty here.
         if (buffer.WrittenCount == 0)
         {
             return;
