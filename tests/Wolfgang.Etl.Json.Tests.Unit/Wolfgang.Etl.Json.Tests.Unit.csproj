@@ -29,7 +29,7 @@
       JsonObjectInfoValues`1.set_ObjectCreator. 17.13.0's testhost does not use STJ.
       net462-net481 and net10.0+ take 18.x.
     -->
-    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="[17.13.0]"
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="[18.12.0]"
                       Condition="'$(TargetFramework)' == 'netcoreapp3.1' Or '$(TargetFramework)' == 'net5.0' Or '$(TargetFramework)' == 'net6.0' Or '$(TargetFramework)' == 'net7.0' Or '$(TargetFramework)' == 'net8.0' Or '$(TargetFramework)' == 'net9.0'" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.12.0"
                       Condition="'$(TargetFramework)' != 'netcoreapp3.1' And '$(TargetFramework)' != 'net5.0' And '$(TargetFramework)' != 'net6.0' And '$(TargetFramework)' != 'net7.0' And '$(TargetFramework)' != 'net8.0' And '$(TargetFramework)' != 'net9.0'" />
