@@ -279,6 +279,7 @@ internal sealed class JsonArrayElementReader<TRecord>
 
             default:
                 // Utf8JsonReader rejects a second top-level value itself; reaching this means it did not.
+                // Stryker disable once String : unreachable; no input gets past Utf8JsonReader to this arm, so the message is never read.
                 throw new JsonException("The JSON array is followed by additional content.");
         }
     }
@@ -357,6 +358,7 @@ internal sealed class JsonArrayElementReader<TRecord>
     /// <exception cref="JsonException">More data is needed after the final block was read.</exception>
     private async Task FillBufferAsync(CancellationToken token)
     {
+        // Stryker disable once Block,Statement,String : unreachable; Utf8JsonReader throws on the incomplete final block before another fill is asked for.
         if (_isFinalBlock)
         {
             // Utf8JsonReader throws on an incomplete final block, so this is unreachable for valid input.

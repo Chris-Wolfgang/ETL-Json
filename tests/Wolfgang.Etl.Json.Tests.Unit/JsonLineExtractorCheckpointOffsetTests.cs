@@ -85,6 +85,48 @@ public class JsonLineExtractorCheckpointOffsetTests
     [InlineData("utf-16BE")]
     [InlineData("utf-32LE")]
     [InlineData("utf-32BE")]
+    public async Task CurrentByteOffset_when_resuming_in_UTF16_or_UTF32_at_a_line_that_starts_with_U_FEFF_counts_its_bytes(string name)
+    {
+        // As above, for the encodings whose preamble the resume reader must also drop: at the resume offset the
+        // encoded U+FEFF is content, so the reader must not skip it as a byte-order mark.
+        Encoding encoding = name switch
+        {
+            "utf-16LE" => new UnicodeEncoding(bigEndian: false, byteOrderMark: true),
+            "utf-16BE" => new UnicodeEncoding(bigEndian: true, byteOrderMark: true),
+            "utf-32LE" => new UTF32Encoding(bigEndian: false, byteOrderMark: true),
+            _ => new UTF32Encoding(bigEndian: true, byteOrderMark: true),
+        };
+        var head = encoding.GetPreamble().Concat(encoding.GetBytes(Line1 + "\n")).ToArray();
+        var bytes = head.Concat(encoding.GetBytes("﻿" + Line2 + "\n" + Line1 + "\n")).ToArray();
+        using var stream = new MemoryStream(bytes);
+        var sut = new JsonLineExtractor<PersonRecord>
+        (
+            stream,
+            new JsonLineExtractorOptions
+            {
+                StartByteOffset = head.Length,
+                EnableCheckpointing = true,
+                ErrorPolicy = ItemErrorPolicy.Skip,
+                Encoding = encoding,
+            }
+        );
+
+        var offsets = new List<long>();
+        await foreach (var _ in sut.ExtractAsync())
+        {
+            offsets.Add(sut.CurrentByteOffset);
+        }
+
+        Assert.Equal(new long[] { bytes.Length }, offsets);
+    }
+
+
+
+    [Theory]
+    [InlineData("utf-16LE")]
+    [InlineData("utf-16BE")]
+    [InlineData("utf-32LE")]
+    [InlineData("utf-32BE")]
     [InlineData("utf-8-strict")]
     [InlineData("us-ascii")]
     public async Task ExtractAsync_when_resuming_in_an_encoding_reads_the_next_line_and_counts_its_bytes(string name)
