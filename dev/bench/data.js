@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796780297254,
+  "lastUpdate": 1797093987562,
   "repoUrl": "https://github.com/Chris-Wolfgang/ETL-Json",
   "entries": {
     "BenchmarkDotNet": [
@@ -10050,6 +10050,156 @@ window.BENCHMARK_DATA = {
             "value": 234669.5076497396,
             "unit": "ns",
             "range": "± 18426.95326373811"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "1547abee7e4e343088b2cded44ec9f14c41042fc",
+          "message": "build(deps): bump System.Text.Json and Microsoft.Bcl.AsyncInterfaces to 11.0.1 (supersedes #696) (#697)\n\nIncludes both bumps from #696 (src, Tests.Unit, Tests.Integration) and\nalso bumps Microsoft.Bcl.AsyncInterfaces in Tests.Docs, which #696 missed:\nthat left Tests.Docs at 11.0.0 while src pulls 11.0.1, the NU1605 package\ndowngrade that failed #696's restore in Stage 1/4/5, CodeQL, InspectCode,\nStryker and the license audit.\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-12T11:43:01-05:00",
+          "tree_id": "1696205ca9ab3176bcfc1435642e3bbf1892fa2d",
+          "url": "https://github.com/Chris-Wolfgang/ETL-Json/commit/1547abee7e4e343088b2cded44ec9f14c41042fc"
+        },
+        "date": 1797093984997,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.Etl.Json.Benchmarks.JsonLineExtractorBenchmarks.ExtractAsync(ItemCount: 10)",
+            "value": 4298.390459696452,
+            "unit": "ns",
+            "range": "± 327.1913975464236"
+          },
+          {
+            "name": "Wolfgang.Etl.Json.Benchmarks.JsonLineExtractorBenchmarks.ExtractAsync(ItemCount: 100)",
+            "value": 34740.61129760742,
+            "unit": "ns",
+            "range": "± 549.6702522490888"
+          },
+          {
+            "name": "Wolfgang.Etl.Json.Benchmarks.JsonLineExtractorBenchmarks.ExtractAsync(ItemCount: 1000)",
+            "value": 386709.19807942706,
+            "unit": "ns",
+            "range": "± 16421.596259834794"
+          },
+          {
+            "name": "Wolfgang.Etl.Json.Benchmarks.JsonLineLoaderBenchmarks.LoadAsync(ItemCount: 10)",
+            "value": 2261.903731028239,
+            "unit": "ns",
+            "range": "± 17.82013473859527"
+          },
+          {
+            "name": "Wolfgang.Etl.Json.Benchmarks.JsonLineLoaderBenchmarks.LoadAsync(ItemCount: 100)",
+            "value": 20020.091420491535,
+            "unit": "ns",
+            "range": "± 106.8214337753601"
+          },
+          {
+            "name": "Wolfgang.Etl.Json.Benchmarks.JsonLineLoaderBenchmarks.LoadAsync(ItemCount: 1000)",
+            "value": 242150.69970703125,
+            "unit": "ns",
+            "range": "± 2483.658477594114"
+          },
+          {
+            "name": "Wolfgang.Etl.Json.Benchmarks.JsonMultiStreamExtractorBenchmarks.ExtractAsync(ItemCount: 10)",
+            "value": 4457.757789611816,
+            "unit": "ns",
+            "range": "± 177.1811330161534"
+          },
+          {
+            "name": "Wolfgang.Etl.Json.Benchmarks.JsonMultiStreamExtractorBenchmarks.ExtractAsync(ItemCount: 100)",
+            "value": 44957.34619140625,
+            "unit": "ns",
+            "range": "± 1493.4708065424918"
+          },
+          {
+            "name": "Wolfgang.Etl.Json.Benchmarks.JsonMultiStreamExtractorBenchmarks.ExtractAsync(ItemCount: 1000)",
+            "value": 413789.15934244794,
+            "unit": "ns",
+            "range": "± 2469.2355119314216"
+          },
+          {
+            "name": "Wolfgang.Etl.Json.Benchmarks.JsonMultiStreamLoaderBenchmarks.LoadAsync(ItemCount: 10)",
+            "value": 2392.6750513712564,
+            "unit": "ns",
+            "range": "± 33.35463954783926"
+          },
+          {
+            "name": "Wolfgang.Etl.Json.Benchmarks.JsonMultiStreamLoaderBenchmarks.LoadAsync(ItemCount: 100)",
+            "value": 21121.586700439453,
+            "unit": "ns",
+            "range": "± 353.9341302001944"
+          },
+          {
+            "name": "Wolfgang.Etl.Json.Benchmarks.JsonMultiStreamLoaderBenchmarks.LoadAsync(ItemCount: 1000)",
+            "value": 201589.79874674478,
+            "unit": "ns",
+            "range": "± 5361.505011809208"
+          },
+          {
+            "name": "Wolfgang.Etl.Json.Benchmarks.JsonSingleStreamExtractorBenchmarks.ExtractAsync(ItemCount: 10)",
+            "value": 4130.35543568929,
+            "unit": "ns",
+            "range": "± 20.770443686272607"
+          },
+          {
+            "name": "Wolfgang.Etl.Json.Benchmarks.JsonSingleStreamExtractorBenchmarks.ExtractAsync(ItemCount: 100)",
+            "value": 32066.65692138672,
+            "unit": "ns",
+            "range": "± 87.37133923001626"
+          },
+          {
+            "name": "Wolfgang.Etl.Json.Benchmarks.JsonSingleStreamExtractorBenchmarks.ExtractAsync(ItemCount: 1000)",
+            "value": 304443.60367838544,
+            "unit": "ns",
+            "range": "± 2237.788955385007"
+          },
+          {
+            "name": "Wolfgang.Etl.Json.Benchmarks.JsonSingleStreamLoaderBenchmarks.LoadAsync(ItemCount: 10)",
+            "value": 2123.103562672933,
+            "unit": "ns",
+            "range": "± 3.3938724931745123"
+          },
+          {
+            "name": "Wolfgang.Etl.Json.Benchmarks.JsonSingleStreamLoaderBenchmarks.LoadAsync_CamelCase(ItemCount: 10)",
+            "value": 2717.833829243978,
+            "unit": "ns",
+            "range": "± 52.765104647320335"
+          },
+          {
+            "name": "Wolfgang.Etl.Json.Benchmarks.JsonSingleStreamLoaderBenchmarks.LoadAsync(ItemCount: 100)",
+            "value": 16946.474487304688,
+            "unit": "ns",
+            "range": "± 96.70147530435176"
+          },
+          {
+            "name": "Wolfgang.Etl.Json.Benchmarks.JsonSingleStreamLoaderBenchmarks.LoadAsync_CamelCase(ItemCount: 100)",
+            "value": 17665.252563476562,
+            "unit": "ns",
+            "range": "± 224.85891555667982"
+          },
+          {
+            "name": "Wolfgang.Etl.Json.Benchmarks.JsonSingleStreamLoaderBenchmarks.LoadAsync(ItemCount: 1000)",
+            "value": 211817.83650716147,
+            "unit": "ns",
+            "range": "± 5236.785645526566"
+          },
+          {
+            "name": "Wolfgang.Etl.Json.Benchmarks.JsonSingleStreamLoaderBenchmarks.LoadAsync_CamelCase(ItemCount: 1000)",
+            "value": 217525.513671875,
+            "unit": "ns",
+            "range": "± 2212.12374432842"
           }
         ]
       }
