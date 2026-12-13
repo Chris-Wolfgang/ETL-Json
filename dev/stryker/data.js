@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796537861184,
+  "lastUpdate": 1797142572901,
   "repoUrl": "https://github.com/Chris-Wolfgang/ETL-Json",
   "entries": {
     "Mutation score": [
@@ -269,6 +269,33 @@ window.BENCHMARK_DATA = {
           {
             "name": "Mutation score (tests/Wolfgang.Etl.Json.Tests.Unit)",
             "value": 94.25,
+            "unit": "%"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang",
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "username": "web-flow",
+            "email": "noreply@github.com"
+          },
+          "id": "1547abee7e4e343088b2cded44ec9f14c41042fc",
+          "message": "build(deps): bump System.Text.Json and Microsoft.Bcl.AsyncInterfaces to 11.0.1 (supersedes #696) (#697)\n\nIncludes both bumps from #696 (src, Tests.Unit, Tests.Integration) and\nalso bumps Microsoft.Bcl.AsyncInterfaces in Tests.Docs, which #696 missed:\nthat left Tests.Docs at 11.0.0 while src pulls 11.0.1, the NU1605 package\ndowngrade that failed #696's restore in Stage 1/4/5, CodeQL, InspectCode,\nStryker and the license audit.\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-12T16:43:01Z",
+          "url": "https://github.com/Chris-Wolfgang/ETL-Json/commit/1547abee7e4e343088b2cded44ec9f14c41042fc"
+        },
+        "date": 1797142549335,
+        "tool": "customBiggerIsBetter",
+        "benches": [
+          {
+            "name": "Mutation score (tests/Wolfgang.Etl.Json.Tests.Unit)",
+            "value": 100,
             "unit": "%"
           }
         ]
