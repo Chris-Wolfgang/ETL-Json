@@ -23,6 +23,14 @@ updates:
       - dependency-name: "Microsoft.NET.Test.Sdk"
         update-types: ["version-update:semver-major"]
         versions: [">= 17.14.0, < 18.0.0"]
+      # The Unit and Integration test projects also pin xunit.runner.visualstudio to
+      # [2.4.5] on the netcoreapp3.1/net5.0 slots (the csproj comments say why).
+      # Dependabot ignores the brackets and the Condition and moves that line to [2.8.2],
+      # which ships no netcoreapp3.1 asset, so Stage 1's zero-tests guard fails (#703).
+      # 3.x/4.x are already rejected as incompatible with net462, so this range only
+      # stops the 2.4.5 -> 2.8.2 rewrite. The net8.0+ line is a hand bump.
+      - dependency-name: "xunit.runner.visualstudio"
+        versions: [">= 2.5.0, < 3.0.0"]
 
   # Keep third-party GitHub Actions pinned in workflows up to date.
   - package-ecosystem: "github-actions"
