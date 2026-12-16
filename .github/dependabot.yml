@@ -11,6 +11,18 @@ updates:
       dotnet-dependencies:
         patterns:
           - "*"
+    ignore:
+      # The Unit and Integration test projects reference Microsoft.NET.Test.Sdk twice,
+      # chosen by target framework: [17.13.0] for netcoreapp3.1-net9.0 and 18.x for the
+      # rest (the csproj comments say why). Dependabot ignores the Condition and bumps
+      # both lines to the same version, which breaks the 17.x slots (#700).
+      # Major updates are ignored so the 17.x line never jumps to 18.x; the 18.x line
+      # still gets minor and patch updates. The next major (19.x) is a hand bump.
+      # 17.14.x already dropped netcoreapp3.1-net7.0, so the 17.x line stays on 17.13.
+      # Dependabot skips an update that matches either list.
+      - dependency-name: "Microsoft.NET.Test.Sdk"
+        update-types: ["version-update:semver-major"]
+        versions: [">= 17.14.0, < 18.0.0"]
 
   # Keep third-party GitHub Actions pinned in workflows up to date.
   - package-ecosystem: "github-actions"
