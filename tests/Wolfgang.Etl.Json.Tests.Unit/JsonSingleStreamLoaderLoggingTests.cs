@@ -32,9 +32,7 @@ public class JsonSingleStreamLoaderLoggingTests
         "stream+serializerOptions",
         "stream+options",
         "stream+typeInfo+options",
-        "internal stream+options+timer",
         "stream+typeInfo",
-        "internal stream+typeInfo+timer",
     };
 
 
@@ -232,10 +230,8 @@ public class JsonSingleStreamLoaderLoggingTests
             "stream+serializerOptions" => new JsonSingleStreamLoader<PersonRecord>(stream, (JsonSerializerOptions?)null, logger),
             "stream+options" => new JsonSingleStreamLoader<PersonRecord>(stream, new JsonSingleStreamLoaderOptions(), logger),
             "stream+typeInfo+options" => new JsonSingleStreamLoader<PersonRecord>(stream, TestJsonContext.Default.PersonRecord, new JsonSingleStreamLoaderOptions(), logger),
-            "internal stream+options+timer" => new JsonSingleStreamLoader<PersonRecord>(stream, new JsonSingleStreamLoaderOptions(), new ManualProgressTimer(), logger),
-            "stream+typeInfo" => new JsonSingleStreamLoader<PersonRecord>(stream, TestJsonContext.Default.PersonRecord, logger),
-            // "internal stream+typeInfo+timer"; the theory data names every constructor, so no other value arrives here.
-            _ => new JsonSingleStreamLoader<PersonRecord>(stream, TestJsonContext.Default.PersonRecord, new ManualProgressTimer(), logger),
+            // "stream+typeInfo"; the theory data names every constructor, so no other value arrives here.
+            _ => new JsonSingleStreamLoader<PersonRecord>(stream, TestJsonContext.Default.PersonRecord, logger),
         };
 
 

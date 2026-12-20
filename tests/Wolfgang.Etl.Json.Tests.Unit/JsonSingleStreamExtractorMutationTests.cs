@@ -40,9 +40,7 @@ public class JsonSingleStreamExtractorMutationTests
         "stream+typeInfo+options",
         "path+typeInfo+options",
         "path+options",
-        "internal stream+options+timer",
         "stream+typeInfo",
-        "internal stream+typeInfo+timer",
     };
 
 
@@ -310,10 +308,8 @@ public class JsonSingleStreamExtractorMutationTests
             "stream+typeInfo+options" => new JsonSingleStreamExtractor<PersonRecord>(OpenRead(path), TestJsonContext.Default.PersonRecord, new JsonSingleStreamExtractorOptions(), logger),
             "path+typeInfo+options" => new JsonSingleStreamExtractor<PersonRecord>(path, TestJsonContext.Default.PersonRecord, new JsonSingleStreamExtractorOptions(), logger),
             "path+options" => new JsonSingleStreamExtractor<PersonRecord>(path, new JsonSingleStreamExtractorOptions(), logger),
-            "internal stream+options+timer" => new JsonSingleStreamExtractor<PersonRecord>(OpenRead(path), new JsonSingleStreamExtractorOptions(), new ManualProgressTimer(), logger),
-            "stream+typeInfo" => new JsonSingleStreamExtractor<PersonRecord>(OpenRead(path), TestJsonContext.Default.PersonRecord, logger),
-            // "internal stream+typeInfo+timer"; the theory data names every constructor, so no other value arrives here.
-            _ => new JsonSingleStreamExtractor<PersonRecord>(OpenRead(path), TestJsonContext.Default.PersonRecord, new ManualProgressTimer(), logger),
+            // "stream+typeInfo"; the theory data names every constructor, so no other value arrives here.
+            _ => new JsonSingleStreamExtractor<PersonRecord>(OpenRead(path), TestJsonContext.Default.PersonRecord, logger),
         };
 
 

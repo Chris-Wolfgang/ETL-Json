@@ -42,9 +42,7 @@ public class JsonLineExtractorMutationTests
         "stream+typeInfo+options",
         "path+typeInfo+options",
         "path+options",
-        "internal stream+options+timer",
         "stream+typeInfo",
-        "internal stream+typeInfo+timer",
     };
 
 
@@ -199,21 +197,6 @@ public class JsonLineExtractorMutationTests
         {
             File.Delete(path);
         }
-    }
-
-
-
-    [Fact]
-    public void Internal_constructor_with_options_and_timer_applies_the_options()
-    {
-        var sut = new JsonLineExtractor<PersonRecord>
-        (
-            new MemoryStream(),
-            new JsonLineExtractorOptions { EnableCheckpointing = true },
-            new ManualProgressTimer()
-        );
-
-        Assert.True(sut.EnableCheckpointing);
     }
 
 
@@ -548,10 +531,8 @@ public class JsonLineExtractorMutationTests
             "stream+typeInfo+options" => new JsonLineExtractor<PersonRecord>(OpenRead(path), TestJsonContext.Default.PersonRecord, new JsonLineExtractorOptions(), logger),
             "path+typeInfo+options" => new JsonLineExtractor<PersonRecord>(path, TestJsonContext.Default.PersonRecord, new JsonLineExtractorOptions(), logger),
             "path+options" => new JsonLineExtractor<PersonRecord>(path, new JsonLineExtractorOptions(), logger),
-            "internal stream+options+timer" => new JsonLineExtractor<PersonRecord>(OpenRead(path), new JsonLineExtractorOptions(), new ManualProgressTimer(), logger),
-            "stream+typeInfo" => new JsonLineExtractor<PersonRecord>(OpenRead(path), TestJsonContext.Default.PersonRecord, logger),
-            // "internal stream+typeInfo+timer"; the theory data names every constructor, so no other value arrives here.
-            _ => new JsonLineExtractor<PersonRecord>(OpenRead(path), TestJsonContext.Default.PersonRecord, new ManualProgressTimer(), logger),
+            // "stream+typeInfo"; the theory data names every constructor, so no other value arrives here.
+            _ => new JsonLineExtractor<PersonRecord>(OpenRead(path), TestJsonContext.Default.PersonRecord, logger),
         };
 
 

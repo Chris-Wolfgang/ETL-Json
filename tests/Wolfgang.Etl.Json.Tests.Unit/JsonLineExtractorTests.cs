@@ -9,6 +9,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Wolfgang.Etl.Abstractions;
 using Wolfgang.Etl.ErrorPolicies;
 using Wolfgang.Etl.Json.Tests.Unit.TestModels;
+using Wolfgang.Etl.TestKit;
 using Wolfgang.Etl.TestKit.Xunit;
 using Xunit;
 
@@ -186,58 +187,6 @@ public class JsonLineExtractorTests
 
 
     [Fact]
-    public void Internal_constructor_when_stream_is_null_throws_ArgumentNullException()
-    {
-        Assert.Throws<ArgumentNullException>
-        (
-            () => new JsonLineExtractor<PersonRecord>
-            (
-                null!,
-                new JsonLineExtractorOptions(),
-                new ManualProgressTimer(),
-                NullLogger<JsonLineExtractor<PersonRecord>>.Instance
-            )
-        );
-    }
-
-
-
-    [Fact]
-    public async Task Internal_constructor_when_logger_is_null_does_not_throw()
-    {
-        var sut = new JsonLineExtractor<PersonRecord>
-        (
-            new MemoryStream(),
-            new JsonLineExtractorOptions(),
-            new ManualProgressTimer(),
-            logger: null
-        );
-
-        var results = await sut.ExtractAsync().ToListAsync();
-
-        Assert.Empty(results);
-    }
-
-
-
-    [Fact]
-    public void Internal_constructor_when_timer_is_null_throws_ArgumentNullException()
-    {
-        Assert.Throws<ArgumentNullException>
-        (
-            () => new JsonLineExtractor<PersonRecord>
-            (
-                new MemoryStream(),
-                new JsonLineExtractorOptions(),
-                timer: null!,
-                NullLogger<JsonLineExtractor<PersonRecord>>.Instance
-            )
-        );
-    }
-
-
-
-    [Fact]
     public async Task ExtractAsync_when_line_deserializes_to_null_skips_it()
     {
         var content = "null\n" + JsonSerializer.Serialize(ExpectedItems[0]);
@@ -391,75 +340,6 @@ public class JsonLineExtractorTests
 
 
     [Fact]
-    public void Internal_constructor_with_typeInfo_when_stream_is_null_throws_ArgumentNullException()
-    {
-        Assert.Throws<ArgumentNullException>
-        (
-            () => new JsonLineExtractor<PersonRecord>
-            (
-                null!,
-                TestJsonContext.Default.PersonRecord,
-                new ManualProgressTimer(),
-                NullLogger<JsonLineExtractor<PersonRecord>>.Instance
-            )
-        );
-    }
-
-
-
-    [Fact]
-    public void Internal_constructor_with_typeInfo_when_typeInfo_is_null_throws_ArgumentNullException()
-    {
-        Assert.Throws<ArgumentNullException>
-        (
-            () => new JsonLineExtractor<PersonRecord>
-            (
-                new MemoryStream(),
-                typeInfo: null!,
-                new ManualProgressTimer(),
-                NullLogger<JsonLineExtractor<PersonRecord>>.Instance
-            )
-        );
-    }
-
-
-
-    [Fact]
-    public async Task Internal_constructor_with_typeInfo_when_logger_is_null_does_not_throw()
-    {
-        var sut = new JsonLineExtractor<PersonRecord>
-        (
-            new MemoryStream(),
-            TestJsonContext.Default.PersonRecord,
-            new ManualProgressTimer(),
-            logger: null
-        );
-
-        var results = await sut.ExtractAsync().ToListAsync();
-
-        Assert.Empty(results);
-    }
-
-
-
-    [Fact]
-    public void Internal_constructor_with_typeInfo_when_timer_is_null_throws_ArgumentNullException()
-    {
-        Assert.Throws<ArgumentNullException>
-        (
-            () => new JsonLineExtractor<PersonRecord>
-            (
-                new MemoryStream(),
-                TestJsonContext.Default.PersonRecord,
-                timer: null!,
-                NullLogger<JsonLineExtractor<PersonRecord>>.Instance
-            )
-        );
-    }
-
-
-
-    [Fact]
     public async Task ExtractAsync_when_ErrorPolicy_is_unset_throws_JsonException_on_bad_line()
     {
         const string content = "{\"FirstName\":\"Alice\",\"LastName\":\"Smith\",\"Age\":30}\nnot-valid-json\n";
@@ -588,14 +468,15 @@ public class JsonLineExtractorTests
     public async Task ExtractAsync_with_progress_wires_timer_callback_exactly_once()
     {
         var callbackCount = 0;
-        var timer = new ManualProgressTimer();
+        var timer = new ManualProgressTimerCore();
         var sut = new JsonLineExtractor<PersonRecord>
         (
             CreateJsonlStream(ExpectedItems.Count),
             new JsonLineExtractorOptions(),
-            timer,
             NullLogger<JsonLineExtractor<PersonRecord>>.Instance
         );
+
+        sut.WithManualProgressTimer(timer);
 
         var progress = new SynchronousProgress<JsonReport>(_ => callbackCount++);
 
@@ -606,9 +487,8 @@ public class JsonLineExtractorTests
         {
             await enumerator.MoveNextAsync();
 
-            // The Interlocked guard ensures exactly one Elapsed handler was wired.
-            // If double-wiring occurred, Fire would invoke the callback more than once.
-            timer.Fire();
+            // One tick must produce exactly one progress callback.
+            timer.Tick();
 
             Assert.Equal(1, callbackCount);
         }

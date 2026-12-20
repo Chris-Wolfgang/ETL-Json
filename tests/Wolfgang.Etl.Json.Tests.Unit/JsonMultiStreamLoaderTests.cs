@@ -259,58 +259,6 @@ public class JsonMultiStreamLoaderTests
 
 
     [Fact]
-    public void Internal_constructor_when_streamFactory_is_null_throws_ArgumentNullException()
-    {
-        Assert.Throws<ArgumentNullException>
-        (
-            () => new JsonMultiStreamLoader<PersonRecord>
-            (
-                (Func<PersonRecord, Stream>)null!,
-                new JsonMultiStreamLoaderOptions(),
-                new ManualProgressTimer(),
-                NullLogger<JsonMultiStreamLoader<PersonRecord>>.Instance
-            )
-        );
-    }
-
-
-
-    [Fact]
-    public async Task Internal_constructor_when_logger_is_null_does_not_throw()
-    {
-        var sut = new JsonMultiStreamLoader<PersonRecord>
-        (
-            NewMemoryStream,
-            new JsonMultiStreamLoaderOptions(),
-            new ManualProgressTimer(),
-            logger: null
-        );
-
-        await sut.LoadAsync(new[] { new PersonRecord { FirstName = "Alice" } }.ToAsyncEnumerable());
-
-        Assert.Equal(1, sut.CurrentItemCount);
-    }
-
-
-
-    [Fact]
-    public void Internal_constructor_when_timer_is_null_throws_ArgumentNullException()
-    {
-        Assert.Throws<ArgumentNullException>
-        (
-            () => new JsonMultiStreamLoader<PersonRecord>
-            (
-                NewMemoryStream,
-                new JsonMultiStreamLoaderOptions(),
-                null!,
-                NullLogger<JsonMultiStreamLoader<PersonRecord>>.Instance
-            )
-        );
-    }
-
-
-
-    [Fact]
     public async Task LoadAsync_when_empty_sequence_creates_no_streams()
     {
         var factory = new CountingStreamFactory();
@@ -511,75 +459,6 @@ public class JsonMultiStreamLoaderTests
         await sut.LoadAsync(new[] { new PersonRecord { FirstName = "Alice" } }.ToAsyncEnumerable());
 
         Assert.Equal(1, sut.CurrentItemCount);
-    }
-
-
-
-    [Fact]
-    public void Internal_constructor_with_typeInfo_when_streamFactory_is_null_throws_ArgumentNullException()
-    {
-        Assert.Throws<ArgumentNullException>
-        (
-            () => new JsonMultiStreamLoader<PersonRecord>
-            (
-                streamFactory: null!,
-                TestJsonContext.Default.PersonRecord,
-                new ManualProgressTimer(),
-                NullLogger<JsonMultiStreamLoader<PersonRecord>>.Instance
-            )
-        );
-    }
-
-
-
-    [Fact]
-    public void Internal_constructor_with_typeInfo_when_typeInfo_is_null_throws_ArgumentNullException()
-    {
-        Assert.Throws<ArgumentNullException>
-        (
-            () => new JsonMultiStreamLoader<PersonRecord>
-            (
-                NewMemoryStream,
-                typeInfo: null!,
-                new ManualProgressTimer(),
-                NullLogger<JsonMultiStreamLoader<PersonRecord>>.Instance
-            )
-        );
-    }
-
-
-
-    [Fact]
-    public async Task Internal_constructor_with_typeInfo_when_logger_is_null_does_not_throw()
-    {
-        var sut = new JsonMultiStreamLoader<PersonRecord>
-        (
-            NewMemoryStream,
-            TestJsonContext.Default.PersonRecord,
-            new ManualProgressTimer(),
-            logger: null
-        );
-
-        await sut.LoadAsync(new[] { new PersonRecord { FirstName = "Alice" } }.ToAsyncEnumerable());
-
-        Assert.Equal(1, sut.CurrentItemCount);
-    }
-
-
-
-    [Fact]
-    public void Internal_constructor_with_typeInfo_when_timer_is_null_throws_ArgumentNullException()
-    {
-        Assert.Throws<ArgumentNullException>
-        (
-            () => new JsonMultiStreamLoader<PersonRecord>
-            (
-                NewMemoryStream,
-                TestJsonContext.Default.PersonRecord,
-                timer: null!,
-                NullLogger<JsonMultiStreamLoader<PersonRecord>>.Instance
-            )
-        );
     }
 
 
@@ -831,58 +710,6 @@ public class JsonMultiStreamLoaderTests
         (
             NewNamedDestination,
             new JsonSerializerOptions()
-        );
-
-        await sut.LoadAsync(new[] { new PersonRecord { FirstName = "Alice" } }.ToAsyncEnumerable());
-
-        Assert.Equal(1, sut.CurrentItemCount);
-    }
-
-
-
-    [Fact]
-    public void Internal_constructor_with_destinationFactory_when_destinationFactory_is_null_throws_ArgumentNullException()
-    {
-        Assert.Throws<ArgumentNullException>
-        (
-            () => new JsonMultiStreamLoader<PersonRecord>
-            (
-                (Func<PersonRecord, JsonNamedDestination>)null!,
-                new JsonMultiStreamLoaderOptions(),
-                new ManualProgressTimer(),
-                logger: null
-            )
-        );
-    }
-
-
-
-    [Fact]
-    public void Internal_constructor_with_destinationFactory_when_timer_is_null_throws_ArgumentNullException()
-    {
-        Assert.Throws<ArgumentNullException>
-        (
-            () => new JsonMultiStreamLoader<PersonRecord>
-            (
-                NewNamedDestination,
-                new JsonMultiStreamLoaderOptions(),
-                null!,
-                logger: null
-            )
-        );
-    }
-
-
-
-    [Fact]
-    public async Task Internal_constructor_with_destinationFactory_when_valid_args_does_not_throw()
-    {
-        var sut = new JsonMultiStreamLoader<PersonRecord>
-        (
-            NewNamedDestination,
-            new JsonMultiStreamLoaderOptions(),
-            new ManualProgressTimer(),
-            logger: null
         );
 
         await sut.LoadAsync(new[] { new PersonRecord { FirstName = "Alice" } }.ToAsyncEnumerable());

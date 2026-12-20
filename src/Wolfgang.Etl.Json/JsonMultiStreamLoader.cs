@@ -45,8 +45,6 @@ public sealed class JsonMultiStreamLoader<TRecord> : LoaderBase<TRecord, JsonRep
     private readonly Func<TRecord, JsonNamedDestination> _destinationFactory;
     private readonly RecordTypeInfo<TRecord> _typeInfo;
     private readonly ILogger _logger;
-    private readonly IProgressTimer? _progressTimer;
-    private int _progressTimerWired;
     private volatile string? _currentDestinationName;
 
 
@@ -427,118 +425,6 @@ public sealed class JsonMultiStreamLoader<TRecord> : LoaderBase<TRecord, JsonRep
 
 
     /// <summary>
-    /// Rejects a record that sets <see cref="JsonMultiStreamLoaderOptions.SerializerOptions"/> when a source-generated type info is
-    /// supplied: the type info carries its own serializer options, so the record's would be ignored, and an ignored
-    /// setting is worse than an error.
-    /// </summary>
-    /// <param name="options">The record to check.</param>
-    /// <exception cref="ArgumentException">The record sets <see cref="JsonMultiStreamLoaderOptions.SerializerOptions"/>.</exception>
-    private static void RejectSerializerOptions(JsonMultiStreamLoaderOptions? options)
-    {
-        if (options?.SerializerOptions is not null)
-        {
-            throw new ArgumentException
-            (
-                "SerializerOptions cannot be combined with a JsonTypeInfo; the type info carries its own serializer options.",
-                nameof(options)
-            );
-        }
-    }
-
-
-
-    /// <summary>
-    /// Copies the stage-specific settings from <paramref name="options"/> onto this instance; the inherited
-    /// settings were applied by the <see cref="LoaderBase{TDestination, TProgress}"/> constructor.
-    /// </summary>
-    /// <exception cref="ArgumentNullException"><paramref name="options"/> is <see langword="null"/>.</exception>
-    private void ApplyOptions(JsonMultiStreamLoaderOptions options)
-    {
-        if (options is null)
-        {
-            throw new ArgumentNullException(nameof(options));
-        }
-
-        _isDryRun = options.IsDryRun;
-    }
-
-
-
-    /// <summary>
-    /// Initializes a new instance of the <see cref="JsonMultiStreamLoader{TRecord}"/> class
-    /// with an injected progress timer for testing.
-    /// </summary>
-    /// <param name="streamFactory">
-    /// A factory function that receives the item to be written and returns a <see cref="Stream"/> to write it to.
-    /// </param>
-    /// <param name="options">The construction-time configuration, including <see cref="JsonMultiStreamLoaderOptions.SerializerOptions"/>.</param>
-    /// <param name="timer">The progress timer to inject.</param>
-    /// <param name="logger">An optional logger instance for diagnostic output.</param>
-#if NET5_0_OR_GREATER
-    [RequiresUnreferencedCode("JSON serialization of unknown types may require types that cannot be statically analyzed. Use the JsonTypeInfo overload for AOT compatibility.")]
-#if NET7_0_OR_GREATER
-    [RequiresDynamicCode("JSON serialization of unknown types may require types that cannot be statically analyzed. Use the JsonTypeInfo overload for AOT compatibility.")]
-#endif
-#endif
-    internal JsonMultiStreamLoader
-    (
-        Func<TRecord, Stream> streamFactory,
-        JsonMultiStreamLoaderOptions options,
-        IProgressTimer timer,
-        ILogger? logger = null
-    )
-        : base(options)
-    {
-        if (streamFactory is null)
-        {
-            throw new ArgumentNullException(nameof(streamFactory));
-        }
-
-        _destinationFactory = item => new JsonNamedDestination(streamFactory(item));
-        _typeInfo = RecordTypeInfo<TRecord>.FromOptions((options ?? throw new ArgumentNullException(nameof(options))).SerializerOptions);
-        _logger = logger ?? NullLogger.Instance;
-        _progressTimer = timer ?? throw new ArgumentNullException(nameof(timer));
-        ApplyOptions(options);
-    }
-
-
-
-    /// <summary>
-    /// Initializes a new instance of the <see cref="JsonMultiStreamLoader{TRecord}"/> class
-    /// with a named-destination factory and an injected progress timer for testing.
-    /// </summary>
-    /// <param name="destinationFactory">
-    /// A factory function that returns a <see cref="JsonNamedDestination"/> for each item.
-    /// The loader will dispose the stream after writing.
-    /// </param>
-    /// <param name="options">The construction-time configuration, including <see cref="JsonMultiStreamLoaderOptions.SerializerOptions"/>.</param>
-    /// <param name="timer">The progress timer to inject.</param>
-    /// <param name="logger">An optional logger instance for diagnostic output.</param>
-#if NET5_0_OR_GREATER
-    [RequiresUnreferencedCode("JSON serialization of unknown types may require types that cannot be statically analyzed. Use the JsonTypeInfo overload for AOT compatibility.")]
-#if NET7_0_OR_GREATER
-    [RequiresDynamicCode("JSON serialization of unknown types may require types that cannot be statically analyzed. Use the JsonTypeInfo overload for AOT compatibility.")]
-#endif
-#endif
-    internal JsonMultiStreamLoader
-    (
-        Func<TRecord, JsonNamedDestination> destinationFactory,
-        JsonMultiStreamLoaderOptions options,
-        IProgressTimer timer,
-        ILogger? logger = null
-    )
-        : base(options)
-    {
-        _destinationFactory = destinationFactory ?? throw new ArgumentNullException(nameof(destinationFactory));
-        _typeInfo = RecordTypeInfo<TRecord>.FromOptions((options ?? throw new ArgumentNullException(nameof(options))).SerializerOptions);
-        _logger = logger ?? NullLogger.Instance;
-        _progressTimer = timer ?? throw new ArgumentNullException(nameof(timer));
-        ApplyOptions(options);
-    }
-
-
-
-    /// <summary>
     /// Initializes a new instance of the <see cref="JsonMultiStreamLoader{TRecord}"/> class
     /// with source-generated type metadata for AOT-friendly, reflection-free serialization.
     /// </summary>
@@ -598,32 +484,39 @@ public sealed class JsonMultiStreamLoader<TRecord> : LoaderBase<TRecord, JsonRep
 
 
     /// <summary>
-    /// Initializes a new instance of the <see cref="JsonMultiStreamLoader{TRecord}"/> class
-    /// with source-generated type metadata and an injected progress timer for testing.
+    /// Rejects a record that sets <see cref="JsonMultiStreamLoaderOptions.SerializerOptions"/> when a source-generated type info is
+    /// supplied: the type info carries its own serializer options, so the record's would be ignored, and an ignored
+    /// setting is worse than an error.
     /// </summary>
-    /// <param name="streamFactory">
-    /// A factory function that receives the item to be written and returns a <see cref="Stream"/> to write it to.
-    /// </param>
-    /// <param name="typeInfo">The source-generated type metadata for <typeparamref name="TRecord"/>.</param>
-    /// <param name="timer">The progress timer to inject.</param>
-    /// <param name="logger">An optional logger instance for diagnostic output.</param>
-    internal JsonMultiStreamLoader
-    (
-        Func<TRecord, Stream> streamFactory,
-        JsonTypeInfo<TRecord> typeInfo,
-        IProgressTimer timer,
-        ILogger? logger = null
-    )
+    /// <param name="options">The record to check.</param>
+    /// <exception cref="ArgumentException">The record sets <see cref="JsonMultiStreamLoaderOptions.SerializerOptions"/>.</exception>
+    private static void RejectSerializerOptions(JsonMultiStreamLoaderOptions? options)
     {
-        if (streamFactory is null)
+        if (options?.SerializerOptions is not null)
         {
-            throw new ArgumentNullException(nameof(streamFactory));
+            throw new ArgumentException
+            (
+                "SerializerOptions cannot be combined with a JsonTypeInfo; the type info carries its own serializer options.",
+                nameof(options)
+            );
+        }
+    }
+
+
+
+    /// <summary>
+    /// Copies the stage-specific settings from <paramref name="options"/> onto this instance; the inherited
+    /// settings were applied by the <see cref="LoaderBase{TDestination, TProgress}"/> constructor.
+    /// </summary>
+    /// <exception cref="ArgumentNullException"><paramref name="options"/> is <see langword="null"/>.</exception>
+    private void ApplyOptions(JsonMultiStreamLoaderOptions options)
+    {
+        if (options is null)
+        {
+            throw new ArgumentNullException(nameof(options));
         }
 
-        _destinationFactory = item => new JsonNamedDestination(streamFactory(item));
-        _typeInfo = RecordTypeInfo<TRecord>.FromTypeInfo(typeInfo ?? throw new ArgumentNullException(nameof(typeInfo)));
-        _logger = logger ?? NullLogger.Instance;
-        _progressTimer = timer ?? throw new ArgumentNullException(nameof(timer));
+        _isDryRun = options.IsDryRun;
     }
 
 
@@ -818,19 +711,4 @@ public sealed class JsonMultiStreamLoader<TRecord> : LoaderBase<TRecord, JsonRep
 
 
 
-    /// <inheritdoc />
-    protected override IProgressTimer CreateProgressTimer(IProgress<JsonReport> progress)
-    {
-        if (_progressTimer is not null)
-        {
-            if (Interlocked.CompareExchange(ref _progressTimerWired, 1, 0) == 0)
-            {
-                _progressTimer.Elapsed += () => progress.Report(CreateProgressReport());
-            }
-
-            return _progressTimer;
-        }
-
-        return base.CreateProgressTimer(progress);
-    }
 }

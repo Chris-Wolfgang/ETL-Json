@@ -41,8 +41,6 @@ public sealed class JsonLineLoader<TRecord> : LoaderBase<TRecord, JsonReport>
     private readonly Stream _stream;
     private readonly RecordTypeInfo<TRecord> _typeInfo;
     private readonly ILogger _logger;
-    private readonly IProgressTimer? _progressTimer;
-    private int _progressTimerWired;
     private long _currentLineNumber;
 
 
@@ -233,6 +231,30 @@ public sealed class JsonLineLoader<TRecord> : LoaderBase<TRecord, JsonReport>
 
 
     /// <summary>
+    /// Initializes a new instance of the <see cref="JsonLineLoader{TRecord}"/> class
+    /// with source-generated type metadata for AOT-friendly, reflection-free serialization.
+    /// </summary>
+    /// <param name="stream">The stream to write JSONL data to.</param>
+    /// <param name="typeInfo">The source-generated type metadata for <typeparamref name="TRecord"/>.</param>
+    /// <param name="logger">An optional logger instance for diagnostic output.</param>
+    /// <exception cref="ArgumentNullException">
+    /// Thrown when <paramref name="stream"/> or <paramref name="typeInfo"/> is <c>null</c>.
+    /// </exception>
+    public JsonLineLoader
+    (
+        Stream stream,
+        JsonTypeInfo<TRecord> typeInfo,
+        ILogger<JsonLineLoader<TRecord>>? logger = null
+    )
+    {
+        _stream = stream ?? throw new ArgumentNullException(nameof(stream));
+        _typeInfo = RecordTypeInfo<TRecord>.FromTypeInfo(typeInfo ?? throw new ArgumentNullException(nameof(typeInfo)));
+        _logger = logger ?? (ILogger)NullLogger.Instance;
+    }
+
+
+
+    /// <summary>
     /// Rejects a record that sets <see cref="JsonLineLoaderOptions.SerializerOptions"/> when a source-generated type info is
     /// supplied: the type info carries its own serializer options, so the record's would be ignored, and an ignored
     /// setting is worse than an error.
@@ -267,86 +289,6 @@ public sealed class JsonLineLoader<TRecord> : LoaderBase<TRecord, JsonReport>
 
         _encoding = options.Encoding;
         _isDryRun = options.IsDryRun;
-    }
-
-
-
-    /// <summary>
-    /// Initializes a new instance of the <see cref="JsonLineLoader{TRecord}"/> class
-    /// with an injected progress timer for testing.
-    /// </summary>
-    /// <param name="stream">The stream to write JSONL data to.</param>
-    /// <param name="options">The construction-time configuration, including <see cref="JsonLineLoaderOptions.SerializerOptions"/>.</param>
-    /// <param name="timer">The progress timer to inject.</param>
-    /// <param name="logger">An optional logger instance for diagnostic output.</param>
-#if NET5_0_OR_GREATER
-    [RequiresUnreferencedCode("JSON serialization of unknown types may require types that cannot be statically analyzed. Use the JsonTypeInfo overload for AOT compatibility.")]
-#if NET7_0_OR_GREATER
-    [RequiresDynamicCode("JSON serialization of unknown types may require types that cannot be statically analyzed. Use the JsonTypeInfo overload for AOT compatibility.")]
-#endif
-#endif
-    internal JsonLineLoader
-    (
-        Stream stream,
-        JsonLineLoaderOptions options,
-        IProgressTimer timer,
-        ILogger? logger = null
-    )
-        : base(options)
-    {
-        _stream = stream ?? throw new ArgumentNullException(nameof(stream));
-        _typeInfo = RecordTypeInfo<TRecord>.FromOptions((options ?? throw new ArgumentNullException(nameof(options))).SerializerOptions);
-        _logger = logger ?? NullLogger.Instance;
-        _progressTimer = timer ?? throw new ArgumentNullException(nameof(timer));
-        ApplyOptions(options);
-    }
-
-
-
-    /// <summary>
-    /// Initializes a new instance of the <see cref="JsonLineLoader{TRecord}"/> class
-    /// with source-generated type metadata for AOT-friendly, reflection-free serialization.
-    /// </summary>
-    /// <param name="stream">The stream to write JSONL data to.</param>
-    /// <param name="typeInfo">The source-generated type metadata for <typeparamref name="TRecord"/>.</param>
-    /// <param name="logger">An optional logger instance for diagnostic output.</param>
-    /// <exception cref="ArgumentNullException">
-    /// Thrown when <paramref name="stream"/> or <paramref name="typeInfo"/> is <c>null</c>.
-    /// </exception>
-    public JsonLineLoader
-    (
-        Stream stream,
-        JsonTypeInfo<TRecord> typeInfo,
-        ILogger<JsonLineLoader<TRecord>>? logger = null
-    )
-    {
-        _stream = stream ?? throw new ArgumentNullException(nameof(stream));
-        _typeInfo = RecordTypeInfo<TRecord>.FromTypeInfo(typeInfo ?? throw new ArgumentNullException(nameof(typeInfo)));
-        _logger = logger ?? (ILogger)NullLogger.Instance;
-    }
-
-
-
-    /// <summary>
-    /// Initializes a new instance of the <see cref="JsonLineLoader{TRecord}"/> class
-    /// with source-generated type metadata and an injected progress timer for testing.
-    /// </summary>
-    /// <param name="stream">The stream to write JSONL data to.</param>
-    /// <param name="typeInfo">The source-generated type metadata for <typeparamref name="TRecord"/>.</param>
-    /// <param name="timer">The progress timer to inject.</param>
-    /// <param name="logger">An optional logger instance for diagnostic output.</param>
-    internal JsonLineLoader
-    (
-        Stream stream,
-        JsonTypeInfo<TRecord> typeInfo,
-        IProgressTimer timer,
-        ILogger? logger = null
-    )
-    {
-        _stream = stream ?? throw new ArgumentNullException(nameof(stream));
-        _typeInfo = RecordTypeInfo<TRecord>.FromTypeInfo(typeInfo ?? throw new ArgumentNullException(nameof(typeInfo)));
-        _logger = logger ?? NullLogger.Instance;
-        _progressTimer = timer ?? throw new ArgumentNullException(nameof(timer));
     }
 
 
@@ -488,19 +430,4 @@ public sealed class JsonLineLoader<TRecord> : LoaderBase<TRecord, JsonReport>
 
 
 
-    /// <inheritdoc />
-    protected override IProgressTimer CreateProgressTimer(IProgress<JsonReport> progress)
-    {
-        if (_progressTimer is not null)
-        {
-            if (Interlocked.CompareExchange(ref _progressTimerWired, 1, 0) == 0)
-            {
-                _progressTimer.Elapsed += () => progress.Report(CreateProgressReport());
-            }
-
-            return _progressTimer;
-        }
-
-        return base.CreateProgressTimer(progress);
-    }
 }

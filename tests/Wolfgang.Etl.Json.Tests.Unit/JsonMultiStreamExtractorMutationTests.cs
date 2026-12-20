@@ -8,6 +8,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Wolfgang.Etl.ErrorPolicies;
 using Wolfgang.Etl.Json.Tests.Unit.TestModels;
+using Wolfgang.Etl.TestKit;
 using Wolfgang.Etl.TestKit.Xunit;
 using Xunit;
 
@@ -39,11 +40,8 @@ public class JsonMultiStreamExtractorMutationTests
         "streams+typeInfo+options",
         "sources+options",
         "sources+typeInfo+options",
-        "internal streams+options+timer",
-        "internal sources+options+timer",
         "streams+typeInfo",
         "sources+typeInfo",
-        "internal streams+typeInfo+timer",
     };
 
 
@@ -53,9 +51,7 @@ public class JsonMultiStreamExtractorMutationTests
         "streams only",
         "streams",
         "streams+serializerOptions",
-        "internal streams+options+timer",
         "streams+typeInfo",
-        "internal streams+typeInfo+timer",
     };
 
 
@@ -345,15 +341,16 @@ public class JsonMultiStreamExtractorMutationTests
     [Fact]
     public async Task ExtractAsync_with_progress_wires_timer_callback_exactly_once()
     {
-        var timer = new ManualProgressTimer();
+        var timer = new ManualProgressTimerCore();
         var callbacks = 0;
         var progress = new SynchronousProgress<JsonReport>(_ => callbacks++);
         var sut = new JsonMultiStreamExtractor<PersonRecord>
         (
             PeopleStreams(),
-            new JsonMultiStreamExtractorOptions(),
-            timer
+            new JsonMultiStreamExtractorOptions()
         );
+
+        sut.WithManualProgressTimer(timer);
 
         var enumerator = sut.ExtractAsync(progress).GetAsyncEnumerator();
         int callbacksDuringTick;
@@ -361,7 +358,7 @@ public class JsonMultiStreamExtractorMutationTests
         {
             await enumerator.MoveNextAsync();
             var before = callbacks;
-            timer.Fire();
+            timer.Tick();
             callbacksDuringTick = callbacks - before;
         }
         finally
@@ -409,12 +406,9 @@ public class JsonMultiStreamExtractorMutationTests
             "streams+typeInfo+options" => new JsonMultiStreamExtractor<PersonRecord>(streams, typeInfo, new JsonMultiStreamExtractorOptions(), logger),
             "sources+options" => new JsonMultiStreamExtractor<PersonRecord>(sources, new JsonMultiStreamExtractorOptions(), logger),
             "sources+typeInfo+options" => new JsonMultiStreamExtractor<PersonRecord>(sources, typeInfo, new JsonMultiStreamExtractorOptions(), logger),
-            "internal streams+options+timer" => new JsonMultiStreamExtractor<PersonRecord>(streams, new JsonMultiStreamExtractorOptions(), new ManualProgressTimer(), logger),
-            "internal sources+options+timer" => new JsonMultiStreamExtractor<PersonRecord>(sources, new JsonMultiStreamExtractorOptions(), new ManualProgressTimer(), logger),
             "streams+typeInfo" => new JsonMultiStreamExtractor<PersonRecord>(streams, typeInfo, logger),
-            "sources+typeInfo" => new JsonMultiStreamExtractor<PersonRecord>(sources, typeInfo, logger),
-            // "internal streams+typeInfo+timer"; the theory data names every constructor, so no other value arrives here.
-            _ => new JsonMultiStreamExtractor<PersonRecord>(streams, typeInfo, new ManualProgressTimer(), logger),
+            // "sources+typeInfo"; the theory data names every constructor, so no other value arrives here.
+            _ => new JsonMultiStreamExtractor<PersonRecord>(sources, typeInfo, logger),
         };
     }
 
@@ -429,10 +423,8 @@ public class JsonMultiStreamExtractorMutationTests
             "streams only" => new JsonMultiStreamExtractor<PersonRecord>(streams),
             "streams" => new JsonMultiStreamExtractor<PersonRecord>(streams, logger: null),
             "streams+serializerOptions" => new JsonMultiStreamExtractor<PersonRecord>(streams, (JsonSerializerOptions?)null),
-            "internal streams+options+timer" => new JsonMultiStreamExtractor<PersonRecord>(streams, new JsonMultiStreamExtractorOptions(), new ManualProgressTimer()),
-            "streams+typeInfo" => new JsonMultiStreamExtractor<PersonRecord>(streams, typeInfo),
-            // "internal streams+typeInfo+timer"; the theory data names every constructor, so no other value arrives here.
-            _ => new JsonMultiStreamExtractor<PersonRecord>(streams, typeInfo, new ManualProgressTimer()),
+            // "streams+typeInfo"; the theory data names every constructor, so no other value arrives here.
+            _ => new JsonMultiStreamExtractor<PersonRecord>(streams, typeInfo),
         };
     }
 
