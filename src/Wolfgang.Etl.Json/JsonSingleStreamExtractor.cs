@@ -55,8 +55,6 @@ public sealed class JsonSingleStreamExtractor<TRecord> : ExtractorBase<TRecord, 
     private readonly bool _ownsStream;
     private readonly RecordTypeInfo<TRecord> _typeInfo;
     private readonly ILogger _logger;
-    private readonly IProgressTimer? _progressTimer;
-    private int _progressTimerWired;
 
 
 
@@ -368,58 +366,6 @@ public sealed class JsonSingleStreamExtractor<TRecord> : ExtractorBase<TRecord, 
 
 
     /// <summary>
-    /// Rejects a record that sets <see cref="JsonSingleStreamExtractorOptions.SerializerOptions"/> when a source-generated type info is
-    /// supplied: the type info carries its own serializer options, so the record's would be ignored, and an ignored
-    /// setting is worse than an error.
-    /// </summary>
-    /// <param name="options">The record to check.</param>
-    /// <exception cref="ArgumentException">The record sets <see cref="JsonSingleStreamExtractorOptions.SerializerOptions"/>.</exception>
-    private static void RejectSerializerOptions(JsonSingleStreamExtractorOptions? options)
-    {
-        if (options?.SerializerOptions is not null)
-        {
-            throw new ArgumentException
-            (
-                "SerializerOptions cannot be combined with a JsonTypeInfo; the type info carries its own serializer options.",
-                nameof(options)
-            );
-        }
-    }
-
-
-
-    /// <summary>
-    /// Initializes a new instance of the <see cref="JsonSingleStreamExtractor{TRecord}"/> class
-    /// with an injected progress timer for testing.
-    /// </summary>
-    /// <param name="stream">The stream containing a JSON array to read from.</param>
-    /// <param name="options">The construction-time configuration, including <see cref="JsonSingleStreamExtractorOptions.SerializerOptions"/>.</param>
-    /// <param name="timer">The progress timer to inject.</param>
-    /// <param name="logger">An optional logger instance for diagnostic output.</param>
-#if NET5_0_OR_GREATER
-    [RequiresUnreferencedCode("JSON deserialization of unknown types may require types that cannot be statically analyzed. Use the JsonTypeInfo overload for AOT compatibility.")]
-#if NET7_0_OR_GREATER
-    [RequiresDynamicCode("JSON deserialization of unknown types may require types that cannot be statically analyzed. Use the JsonTypeInfo overload for AOT compatibility.")]
-#endif
-#endif
-    internal JsonSingleStreamExtractor
-    (
-        Stream stream,
-        JsonSingleStreamExtractorOptions options,
-        IProgressTimer timer,
-        ILogger? logger = null
-    )
-        : base(options)
-    {
-        _stream = stream ?? throw new ArgumentNullException(nameof(stream));
-        _typeInfo = RecordTypeInfo<TRecord>.FromOptions((options ?? throw new ArgumentNullException(nameof(options))).SerializerOptions);
-        _logger = logger ?? NullLogger.Instance;
-        _progressTimer = timer ?? throw new ArgumentNullException(nameof(timer));
-    }
-
-
-
-    /// <summary>
     /// Initializes a new instance of the <see cref="JsonSingleStreamExtractor{TRecord}"/> class
     /// with source-generated type metadata for AOT-friendly, reflection-free deserialization.
     /// </summary>
@@ -444,25 +390,22 @@ public sealed class JsonSingleStreamExtractor<TRecord> : ExtractorBase<TRecord, 
 
 
     /// <summary>
-    /// Initializes a new instance of the <see cref="JsonSingleStreamExtractor{TRecord}"/> class
-    /// with source-generated type metadata and an injected progress timer for testing.
+    /// Rejects a record that sets <see cref="JsonSingleStreamExtractorOptions.SerializerOptions"/> when a source-generated type info is
+    /// supplied: the type info carries its own serializer options, so the record's would be ignored, and an ignored
+    /// setting is worse than an error.
     /// </summary>
-    /// <param name="stream">The stream containing a JSON array to read from.</param>
-    /// <param name="typeInfo">The source-generated type metadata for <typeparamref name="TRecord"/>.</param>
-    /// <param name="timer">The progress timer to inject.</param>
-    /// <param name="logger">An optional logger instance for diagnostic output.</param>
-    internal JsonSingleStreamExtractor
-    (
-        Stream stream,
-        JsonTypeInfo<TRecord> typeInfo,
-        IProgressTimer timer,
-        ILogger? logger = null
-    )
+    /// <param name="options">The record to check.</param>
+    /// <exception cref="ArgumentException">The record sets <see cref="JsonSingleStreamExtractorOptions.SerializerOptions"/>.</exception>
+    private static void RejectSerializerOptions(JsonSingleStreamExtractorOptions? options)
     {
-        _stream = stream ?? throw new ArgumentNullException(nameof(stream));
-        _typeInfo = RecordTypeInfo<TRecord>.FromTypeInfo(typeInfo ?? throw new ArgumentNullException(nameof(typeInfo)));
-        _logger = logger ?? NullLogger.Instance;
-        _progressTimer = timer ?? throw new ArgumentNullException(nameof(timer));
+        if (options?.SerializerOptions is not null)
+        {
+            throw new ArgumentException
+            (
+                "SerializerOptions cannot be combined with a JsonTypeInfo; the type info carries its own serializer options.",
+                nameof(options)
+            );
+        }
     }
 
 
@@ -626,24 +569,6 @@ public sealed class JsonSingleStreamExtractor<TRecord> : ExtractorBase<TRecord, 
             CurrentItemCount,
             CurrentSkippedItemCount
         );
-
-
-
-    /// <inheritdoc />
-    protected override IProgressTimer CreateProgressTimer(IProgress<JsonReport> progress)
-    {
-        if (_progressTimer is not null)
-        {
-            if (Interlocked.CompareExchange(ref _progressTimerWired, 1, 0) == 0)
-            {
-                _progressTimer.Elapsed += () => progress.Report(CreateProgressReport());
-            }
-
-            return _progressTimer;
-        }
-
-        return base.CreateProgressTimer(progress);
-    }
 
 
 

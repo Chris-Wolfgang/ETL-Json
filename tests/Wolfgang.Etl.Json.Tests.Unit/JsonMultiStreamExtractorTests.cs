@@ -9,6 +9,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Wolfgang.Etl.Abstractions;
 using Wolfgang.Etl.ErrorPolicies;
 using Wolfgang.Etl.Json.Tests.Unit.TestModels;
+using Wolfgang.Etl.TestKit;
 using Wolfgang.Etl.TestKit.Xunit;
 using Xunit;
 
@@ -194,58 +195,6 @@ public class JsonMultiStreamExtractorTests
 
 
     [Fact]
-    public void Internal_constructor_when_streams_is_null_throws_ArgumentNullException()
-    {
-        Assert.Throws<ArgumentNullException>
-        (
-            () => new JsonMultiStreamExtractor<PersonRecord>
-            (
-                streams: null!,
-                new JsonMultiStreamExtractorOptions(),
-                new ManualProgressTimer(),
-                NullLogger<JsonMultiStreamExtractor<PersonRecord>>.Instance
-            )
-        );
-    }
-
-
-
-    [Fact]
-    public async Task Internal_constructor_when_logger_is_null_does_not_throw()
-    {
-        var sut = new JsonMultiStreamExtractor<PersonRecord>
-        (
-            streams: [],
-            new JsonMultiStreamExtractorOptions(),
-            new ManualProgressTimer(),
-            logger: null
-        );
-
-        var results = await sut.ExtractAsync().ToListAsync();
-
-        Assert.Empty(results);
-    }
-
-
-
-    [Fact]
-    public void Internal_constructor_when_timer_is_null_throws_ArgumentNullException()
-    {
-        Assert.Throws<ArgumentNullException>
-        (
-            () => new JsonMultiStreamExtractor<PersonRecord>
-            (
-                streams: [],
-                new JsonMultiStreamExtractorOptions(),
-                timer: null!,
-                NullLogger<JsonMultiStreamExtractor<PersonRecord>>.Instance
-            )
-        );
-    }
-
-
-
-    [Fact]
     public async Task ExtractAsync_when_stream_deserializes_to_null_skips_item()
     {
         const string nullJson = "null";
@@ -413,75 +362,6 @@ public class JsonMultiStreamExtractorTests
 
 
     [Fact]
-    public void Internal_constructor_with_typeInfo_when_streams_is_null_throws_ArgumentNullException()
-    {
-        Assert.Throws<ArgumentNullException>
-        (
-            () => new JsonMultiStreamExtractor<PersonRecord>
-            (
-                streams: null!,
-                TestJsonContext.Default.PersonRecord,
-                new ManualProgressTimer(),
-                NullLogger<JsonMultiStreamExtractor<PersonRecord>>.Instance
-            )
-        );
-    }
-
-
-
-    [Fact]
-    public void Internal_constructor_with_typeInfo_when_typeInfo_is_null_throws_ArgumentNullException()
-    {
-        Assert.Throws<ArgumentNullException>
-        (
-            () => new JsonMultiStreamExtractor<PersonRecord>
-            (
-                streams: Array.Empty<Stream>(),
-                typeInfo: null!,
-                new ManualProgressTimer(),
-                NullLogger<JsonMultiStreamExtractor<PersonRecord>>.Instance
-            )
-        );
-    }
-
-
-
-    [Fact]
-    public async Task Internal_constructor_with_typeInfo_when_logger_is_null_does_not_throw()
-    {
-        var sut = new JsonMultiStreamExtractor<PersonRecord>
-        (
-            Array.Empty<Stream>(),
-            TestJsonContext.Default.PersonRecord,
-            new ManualProgressTimer(),
-            logger: null
-        );
-
-        var results = await sut.ExtractAsync().ToListAsync();
-
-        Assert.Empty(results);
-    }
-
-
-
-    [Fact]
-    public void Internal_constructor_with_typeInfo_when_timer_is_null_throws_ArgumentNullException()
-    {
-        Assert.Throws<ArgumentNullException>
-        (
-            () => new JsonMultiStreamExtractor<PersonRecord>
-            (
-                Array.Empty<Stream>(),
-                TestJsonContext.Default.PersonRecord,
-                timer: null!,
-                NullLogger<JsonMultiStreamExtractor<PersonRecord>>.Instance
-            )
-        );
-    }
-
-
-
-    [Fact]
     public async Task ExtractAsync_when_ErrorPolicy_is_unset_throws_JsonException_on_bad_stream()
     {
         var goodJson = JsonSerializer.Serialize(ExpectedItems[0]);
@@ -566,7 +446,7 @@ public class JsonMultiStreamExtractorTests
     [Fact]
     public async Task ExtractAsync_when_named_sources_progress_report_includes_source_name()
     {
-        var timer = new ManualProgressTimer();
+        var timer = new ManualProgressTimerCore();
         JsonReport? capturedReport = null;
         var progress = new SynchronousProgress<JsonReport>(r => capturedReport = r);
 
@@ -579,16 +459,16 @@ public class JsonMultiStreamExtractorTests
         var sut = new JsonMultiStreamExtractor<PersonRecord>
         (
             sources,
-            new JsonMultiStreamExtractorOptions(),
-            timer,
-            logger: null
+            new JsonMultiStreamExtractorOptions()
         );
+
+        sut.WithManualProgressTimer(timer);
 
         var enumerator = sut.ExtractAsync(progress).GetAsyncEnumerator();
         try
         {
             await enumerator.MoveNextAsync();
-            timer.Fire();
+            timer.Tick();
         }
         finally
         {
@@ -635,7 +515,7 @@ public class JsonMultiStreamExtractorTests
     [Fact]
     public async Task ExtractAsync_when_unnamed_streams_progress_report_CurrentSourceName_is_null()
     {
-        var timer = new ManualProgressTimer();
+        var timer = new ManualProgressTimerCore();
         JsonReport? capturedReport = null;
         var progress = new SynchronousProgress<JsonReport>(r => capturedReport = r);
 
@@ -647,16 +527,16 @@ public class JsonMultiStreamExtractorTests
         var sut = new JsonMultiStreamExtractor<PersonRecord>
         (
             new[] { stream },
-            new JsonMultiStreamExtractorOptions(),
-            timer,
-            logger: null
+            new JsonMultiStreamExtractorOptions()
         );
+
+        sut.WithManualProgressTimer(timer);
 
         var enumerator = sut.ExtractAsync(progress).GetAsyncEnumerator();
         try
         {
             await enumerator.MoveNextAsync();
-            timer.Fire();
+            timer.Tick();
         }
         finally
         {

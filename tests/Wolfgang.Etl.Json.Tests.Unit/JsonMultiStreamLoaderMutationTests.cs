@@ -38,11 +38,8 @@ public class JsonMultiStreamLoaderMutationTests
         "streamFactory+typeInfo+options",
         "destinationFactory+options",
         "destinationFactory+typeInfo+options",
-        "internal streamFactory+options+timer",
-        "internal destinationFactory+options+timer",
         "streamFactory+typeInfo",
         "destinationFactory+typeInfo",
-        "internal streamFactory+typeInfo+timer",
     };
 
 
@@ -51,8 +48,6 @@ public class JsonMultiStreamLoaderMutationTests
     {
         "destinationFactory+options",
         "destinationFactory+typeInfo+options",
-        "internal streamFactory+options+timer",
-        "internal destinationFactory+options+timer",
     };
 
 
@@ -370,12 +365,9 @@ public class JsonMultiStreamLoaderMutationTests
             "streamFactory+typeInfo+options" => new JsonMultiStreamLoader<PersonRecord>(streams, typeInfo, options, logger),
             "destinationFactory+options" => new JsonMultiStreamLoader<PersonRecord>(destinations, options, logger),
             "destinationFactory+typeInfo+options" => new JsonMultiStreamLoader<PersonRecord>(destinations, typeInfo, options, logger),
-            "internal streamFactory+options+timer" => new JsonMultiStreamLoader<PersonRecord>(streams, options, new ManualProgressTimer(), logger),
-            "internal destinationFactory+options+timer" => new JsonMultiStreamLoader<PersonRecord>(destinations, options, new ManualProgressTimer(), logger),
             "streamFactory+typeInfo" => new JsonMultiStreamLoader<PersonRecord>(streams, typeInfo, logger),
-            "destinationFactory+typeInfo" => new JsonMultiStreamLoader<PersonRecord>(destinations, typeInfo, logger),
-            // "internal streamFactory+typeInfo+timer"; the theory data names every constructor, so no other value arrives here.
-            _ => new JsonMultiStreamLoader<PersonRecord>(streams, typeInfo, new ManualProgressTimer(), logger),
+            // "destinationFactory+typeInfo"; the theory data names every constructor, so no other value arrives here.
+            _ => new JsonMultiStreamLoader<PersonRecord>(destinations, typeInfo, logger),
         };
     }
 

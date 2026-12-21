@@ -6,15 +6,16 @@ using System.Text.Json;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging.Abstractions;
 using Wolfgang.Etl.Json.Tests.Unit.TestModels;
+using Wolfgang.Etl.TestKit;
 using Wolfgang.Etl.TestKit.Xunit;
 using Xunit;
 
 namespace Wolfgang.Etl.Json.Tests.Unit;
 
 /// <summary>
-/// The injected-timer branch of <c>CreateProgressTimer</c> on the stages whose own test classes do not
-/// drive it: the timer's <c>Elapsed</c> handler must be wired, and wired once, so one tick produces
-/// exactly one progress callback.
+/// The progress timer on the stages whose own test classes do not drive it, ticked by hand through
+/// TestKit's <see cref="ManualProgressTimerCore"/>: one tick mid-run produces exactly one progress
+/// callback.
 /// </summary>
 public class ProgressTimerWiringTests
 {
@@ -29,15 +30,16 @@ public class ProgressTimerWiringTests
     [Fact]
     public async Task JsonLineLoader_LoadAsync_with_progress_wires_timer_callback_exactly_once()
     {
-        var timer = new ManualProgressTimer();
+        var timer = new ManualProgressTimerCore();
         var probe = new CallbackProbe();
         var sut = new JsonLineLoader<PersonRecord>
         (
             new MemoryStream(),
             new JsonLineLoaderOptions(),
-            timer,
             NullLogger<JsonLineLoader<PersonRecord>>.Instance
         );
+
+        sut.WithManualProgressTimer(timer);
 
         await sut.LoadAsync(ItemsThatTickMidStream(timer, probe), probe.Progress);
 
@@ -49,15 +51,16 @@ public class ProgressTimerWiringTests
     [Fact]
     public async Task JsonSingleStreamLoader_LoadAsync_with_progress_wires_timer_callback_exactly_once()
     {
-        var timer = new ManualProgressTimer();
+        var timer = new ManualProgressTimerCore();
         var probe = new CallbackProbe();
         var sut = new JsonSingleStreamLoader<PersonRecord>
         (
             new MemoryStream(),
             new JsonSingleStreamLoaderOptions(),
-            timer,
             NullLogger<JsonSingleStreamLoader<PersonRecord>>.Instance
         );
+
+        sut.WithManualProgressTimer(timer);
 
         await sut.LoadAsync(ItemsThatTickMidStream(timer, probe), probe.Progress);
 
@@ -69,15 +72,16 @@ public class ProgressTimerWiringTests
     [Fact]
     public async Task JsonMultiStreamLoader_LoadAsync_with_progress_wires_timer_callback_exactly_once()
     {
-        var timer = new ManualProgressTimer();
+        var timer = new ManualProgressTimerCore();
         var probe = new CallbackProbe();
         var sut = new JsonMultiStreamLoader<PersonRecord>
         (
             _ => new MemoryStream(),
             new JsonMultiStreamLoaderOptions(),
-            timer,
             NullLogger<JsonMultiStreamLoader<PersonRecord>>.Instance
         );
+
+        sut.WithManualProgressTimer(timer);
 
         await sut.LoadAsync(ItemsThatTickMidStream(timer, probe), probe.Progress);
 
@@ -89,15 +93,16 @@ public class ProgressTimerWiringTests
     [Fact]
     public async Task JsonSingleStreamExtractor_ExtractAsync_with_progress_wires_timer_callback_exactly_once()
     {
-        var timer = new ManualProgressTimer();
+        var timer = new ManualProgressTimerCore();
         var probe = new CallbackProbe();
         var sut = new JsonSingleStreamExtractor<PersonRecord>
         (
             new MemoryStream(Encoding.UTF8.GetBytes(JsonSerializer.Serialize(new List<PersonRecord>(People), TestJsonContext.Default.ListPersonRecord))),
             new JsonSingleStreamExtractorOptions(),
-            timer,
             NullLogger<JsonSingleStreamExtractor<PersonRecord>>.Instance
         );
+
+        sut.WithManualProgressTimer(timer);
 
         var enumerator = sut.ExtractAsync(probe.Progress).GetAsyncEnumerator();
         try
@@ -115,7 +120,7 @@ public class ProgressTimerWiringTests
 
 
 
-    private static async IAsyncEnumerable<PersonRecord> ItemsThatTickMidStream(ManualProgressTimer timer, CallbackProbe probe)
+    private static async IAsyncEnumerable<PersonRecord> ItemsThatTickMidStream(ManualProgressTimerCore timer, CallbackProbe probe)
     {
         yield return People[0];
         await Task.Yield();
@@ -147,10 +152,10 @@ public class ProgressTimerWiringTests
 
 
 
-        public void Tick(ManualProgressTimer timer)
+        public void Tick(ManualProgressTimerCore timer)
         {
             var before = _callbacks;
-            timer.Fire();
+            timer.Tick();
             CallbacksDuringTick = _callbacks - before;
         }
     }

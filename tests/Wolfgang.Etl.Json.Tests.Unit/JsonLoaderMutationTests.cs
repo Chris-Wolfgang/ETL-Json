@@ -14,7 +14,7 @@ namespace Wolfgang.Etl.Json.Tests.Unit;
 
 /// <summary>
 /// Pins the <see cref="JsonLineLoader{TRecord}"/> and <see cref="JsonSingleStreamLoader{TRecord}"/> behaviour the
-/// logging tests leave unobserved: the options the internal constructors apply, the metrics and their record-type
+/// logging tests leave unobserved: the metrics and their record-type
 /// tag, the item number after an earlier error, the cancellation check before each item, and when the single-stream
 /// loader writes and flushes the destination.
 /// </summary>
@@ -26,36 +26,6 @@ public class JsonLoaderMutationTests
         new() { FirstName = "Bob", LastName = "Jones", Age = 25 },
         new() { FirstName = "Carol", LastName = "White", Age = 35 },
     };
-
-
-
-    [Fact]
-    public void JsonLineLoader_internal_constructor_with_options_and_timer_applies_the_options()
-    {
-        var sut = new JsonLineLoader<PersonRecord>
-        (
-            new MemoryStream(),
-            new JsonLineLoaderOptions { IsDryRun = true },
-            new ManualProgressTimer()
-        );
-
-        Assert.True(sut.IsDryRun);
-    }
-
-
-
-    [Fact]
-    public void JsonSingleStreamLoader_internal_constructor_with_options_and_timer_applies_the_options()
-    {
-        var sut = new JsonSingleStreamLoader<PersonRecord>
-        (
-            new MemoryStream(),
-            new JsonSingleStreamLoaderOptions { IsDryRun = true },
-            new ManualProgressTimer()
-        );
-
-        Assert.True(sut.IsDryRun);
-    }
 
 
 

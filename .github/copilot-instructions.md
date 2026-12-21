@@ -69,8 +69,8 @@ pwsh ./scripts/format.ps1        # dotnet format
   and the `(source, JsonSerializerOptions?, ILogger?)` constructors remain for compatibility only.
 - **Two constructor families per stage**: reflection-based (annotated `[RequiresUnreferencedCode]` /
   `[RequiresDynamicCode]`) and source-generated (`JsonTypeInfo<T>`, AOT-safe). Keep both in step.
-- **Test injection**: each stage has an `internal` constructor taking an `IProgressTimer`;
-  `InternalsVisibleTo` exposes it to the unit tests.
+- **Progress timer in tests**: stages have no timer-injection constructor; tests drive the base class's
+  progress timer through TestKit's `ManualProgressTimerCore` and `sut.WithManualProgressTimer(timer)`.
 - **Counting**: call `IncrementCurrentItemCount()` exactly once per yielded or loaded item.
 - **Style**: Allman braces, three blank lines between members, file-scoped namespaces, `var` when the type
   is obvious, multi-line argument lists with the parentheses on their own lines.

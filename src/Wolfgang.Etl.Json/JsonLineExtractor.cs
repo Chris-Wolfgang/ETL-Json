@@ -46,8 +46,6 @@ public sealed class JsonLineExtractor<TRecord> : ExtractorBase<TRecord, JsonRepo
     private readonly bool _ownsStream;
     private readonly RecordTypeInfo<TRecord> _typeInfo;
     private readonly ILogger _logger;
-    private readonly IProgressTimer? _progressTimer;
-    private int _progressTimerWired;
     private long _currentLineNumber;
     private long _currentByteOffset;
 
@@ -428,6 +426,30 @@ public sealed class JsonLineExtractor<TRecord> : ExtractorBase<TRecord, JsonRepo
 
 
     /// <summary>
+    /// Initializes a new instance of the <see cref="JsonLineExtractor{TRecord}"/> class
+    /// with source-generated type metadata for AOT-friendly, reflection-free deserialization.
+    /// </summary>
+    /// <param name="stream">The stream containing JSONL data to read from.</param>
+    /// <param name="typeInfo">The source-generated type metadata for <typeparamref name="TRecord"/>.</param>
+    /// <param name="logger">An optional logger instance for diagnostic output.</param>
+    /// <exception cref="ArgumentNullException">
+    /// Thrown when <paramref name="stream"/> or <paramref name="typeInfo"/> is <c>null</c>.
+    /// </exception>
+    public JsonLineExtractor
+    (
+        Stream stream,
+        JsonTypeInfo<TRecord> typeInfo,
+        ILogger<JsonLineExtractor<TRecord>>? logger = null
+    )
+    {
+        _stream = stream ?? throw new ArgumentNullException(nameof(stream));
+        _typeInfo = RecordTypeInfo<TRecord>.FromTypeInfo(typeInfo ?? throw new ArgumentNullException(nameof(typeInfo)));
+        _logger = logger ?? (ILogger)NullLogger.Instance;
+    }
+
+
+
+    /// <summary>
     /// Rejects a record that sets <see cref="JsonLineExtractorOptions.SerializerOptions"/> when a source-generated type info is
     /// supplied: the type info carries its own serializer options, so the record's would be ignored, and an ignored
     /// setting is worse than an error.
@@ -463,86 +485,6 @@ public sealed class JsonLineExtractor<TRecord> : ExtractorBase<TRecord, JsonRepo
         _encoding = options.Encoding;
         _enableCheckpointing = options.EnableCheckpointing;
         _startByteOffset = options.StartByteOffset;
-    }
-
-
-
-    /// <summary>
-    /// Initializes a new instance of the <see cref="JsonLineExtractor{TRecord}"/> class
-    /// with an injected progress timer for testing.
-    /// </summary>
-    /// <param name="stream">The stream containing JSONL data to read from.</param>
-    /// <param name="options">The construction-time configuration, including <see cref="JsonLineExtractorOptions.SerializerOptions"/>.</param>
-    /// <param name="timer">The progress timer to inject.</param>
-    /// <param name="logger">An optional logger instance for diagnostic output.</param>
-#if NET5_0_OR_GREATER
-    [RequiresUnreferencedCode("JSON deserialization of unknown types may require types that cannot be statically analyzed. Use the JsonTypeInfo overload for AOT compatibility.")]
-#if NET7_0_OR_GREATER
-    [RequiresDynamicCode("JSON deserialization of unknown types may require types that cannot be statically analyzed. Use the JsonTypeInfo overload for AOT compatibility.")]
-#endif
-#endif
-    internal JsonLineExtractor
-    (
-        Stream stream,
-        JsonLineExtractorOptions options,
-        IProgressTimer timer,
-        ILogger? logger = null
-    )
-        : base(options)
-    {
-        _stream = stream ?? throw new ArgumentNullException(nameof(stream));
-        _typeInfo = RecordTypeInfo<TRecord>.FromOptions((options ?? throw new ArgumentNullException(nameof(options))).SerializerOptions);
-        _logger = logger ?? NullLogger.Instance;
-        _progressTimer = timer ?? throw new ArgumentNullException(nameof(timer));
-        ApplyOptions(options);
-    }
-
-
-
-    /// <summary>
-    /// Initializes a new instance of the <see cref="JsonLineExtractor{TRecord}"/> class
-    /// with source-generated type metadata for AOT-friendly, reflection-free deserialization.
-    /// </summary>
-    /// <param name="stream">The stream containing JSONL data to read from.</param>
-    /// <param name="typeInfo">The source-generated type metadata for <typeparamref name="TRecord"/>.</param>
-    /// <param name="logger">An optional logger instance for diagnostic output.</param>
-    /// <exception cref="ArgumentNullException">
-    /// Thrown when <paramref name="stream"/> or <paramref name="typeInfo"/> is <c>null</c>.
-    /// </exception>
-    public JsonLineExtractor
-    (
-        Stream stream,
-        JsonTypeInfo<TRecord> typeInfo,
-        ILogger<JsonLineExtractor<TRecord>>? logger = null
-    )
-    {
-        _stream = stream ?? throw new ArgumentNullException(nameof(stream));
-        _typeInfo = RecordTypeInfo<TRecord>.FromTypeInfo(typeInfo ?? throw new ArgumentNullException(nameof(typeInfo)));
-        _logger = logger ?? (ILogger)NullLogger.Instance;
-    }
-
-
-
-    /// <summary>
-    /// Initializes a new instance of the <see cref="JsonLineExtractor{TRecord}"/> class
-    /// with source-generated type metadata and an injected progress timer for testing.
-    /// </summary>
-    /// <param name="stream">The stream containing JSONL data to read from.</param>
-    /// <param name="typeInfo">The source-generated type metadata for <typeparamref name="TRecord"/>.</param>
-    /// <param name="timer">The progress timer to inject.</param>
-    /// <param name="logger">An optional logger instance for diagnostic output.</param>
-    internal JsonLineExtractor
-    (
-        Stream stream,
-        JsonTypeInfo<TRecord> typeInfo,
-        IProgressTimer timer,
-        ILogger? logger = null
-    )
-    {
-        _stream = stream ?? throw new ArgumentNullException(nameof(stream));
-        _typeInfo = RecordTypeInfo<TRecord>.FromTypeInfo(typeInfo ?? throw new ArgumentNullException(nameof(typeInfo)));
-        _logger = logger ?? NullLogger.Instance;
-        _progressTimer = timer ?? throw new ArgumentNullException(nameof(timer));
     }
 
 
@@ -872,24 +814,6 @@ public sealed class JsonLineExtractor<TRecord> : ExtractorBase<TRecord, JsonRepo
             CurrentItemCount,
             CurrentSkippedItemCount
         );
-
-
-
-    /// <inheritdoc />
-    protected override IProgressTimer CreateProgressTimer(IProgress<JsonReport> progress)
-    {
-        if (_progressTimer is not null)
-        {
-            if (Interlocked.CompareExchange(ref _progressTimerWired, 1, 0) == 0)
-            {
-                _progressTimer.Elapsed += () => progress.Report(CreateProgressReport());
-            }
-
-            return _progressTimer;
-        }
-
-        return base.CreateProgressTimer(progress);
-    }
 
 
 

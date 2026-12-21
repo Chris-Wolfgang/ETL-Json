@@ -207,58 +207,6 @@ public class JsonLineLoaderTests
 
 
     [Fact]
-    public void Internal_constructor_when_stream_is_null_throws_ArgumentNullException()
-    {
-        Assert.Throws<ArgumentNullException>
-        (
-            () => new JsonLineLoader<PersonRecord>
-            (
-                null!,
-                new JsonLineLoaderOptions(),
-                new ManualProgressTimer(),
-                NullLogger<JsonLineLoader<PersonRecord>>.Instance
-            )
-        );
-    }
-
-
-
-    [Fact]
-    public async Task Internal_constructor_when_logger_is_null_does_not_throw()
-    {
-        var sut = new JsonLineLoader<PersonRecord>
-        (
-            new MemoryStream(),
-            new JsonLineLoaderOptions(),
-            new ManualProgressTimer(),
-            logger: null
-        );
-
-        await sut.LoadAsync(new[] { new PersonRecord { FirstName = "Alice" } }.ToAsyncEnumerable());
-
-        Assert.Equal(1, sut.CurrentItemCount);
-    }
-
-
-
-    [Fact]
-    public void Internal_constructor_when_timer_is_null_throws_ArgumentNullException()
-    {
-        Assert.Throws<ArgumentNullException>
-        (
-            () => new JsonLineLoader<PersonRecord>
-            (
-                new MemoryStream(),
-                new JsonLineLoaderOptions(),
-                timer: null!,
-                NullLogger<JsonLineLoader<PersonRecord>>.Instance
-            )
-        );
-    }
-
-
-
-    [Fact]
     public async Task LoadAsync_when_empty_sequence_writes_no_json_lines()
     {
         var stream = new MemoryStream();
@@ -421,75 +369,6 @@ public class JsonLineLoaderTests
         await sut.LoadAsync(new[] { new PersonRecord { FirstName = "Alice" } }.ToAsyncEnumerable());
 
         Assert.Equal(1, sut.CurrentItemCount);
-    }
-
-
-
-    [Fact]
-    public void Internal_constructor_with_typeInfo_when_stream_is_null_throws_ArgumentNullException()
-    {
-        Assert.Throws<ArgumentNullException>
-        (
-            () => new JsonLineLoader<PersonRecord>
-            (
-                null!,
-                TestJsonContext.Default.PersonRecord,
-                new ManualProgressTimer(),
-                NullLogger<JsonLineLoader<PersonRecord>>.Instance
-            )
-        );
-    }
-
-
-
-    [Fact]
-    public void Internal_constructor_with_typeInfo_when_typeInfo_is_null_throws_ArgumentNullException()
-    {
-        Assert.Throws<ArgumentNullException>
-        (
-            () => new JsonLineLoader<PersonRecord>
-            (
-                new MemoryStream(),
-                typeInfo: null!,
-                new ManualProgressTimer(),
-                NullLogger<JsonLineLoader<PersonRecord>>.Instance
-            )
-        );
-    }
-
-
-
-    [Fact]
-    public async Task Internal_constructor_with_typeInfo_when_logger_is_null_does_not_throw()
-    {
-        var sut = new JsonLineLoader<PersonRecord>
-        (
-            new MemoryStream(),
-            TestJsonContext.Default.PersonRecord,
-            new ManualProgressTimer(),
-            logger: null
-        );
-
-        await sut.LoadAsync(new[] { new PersonRecord { FirstName = "Alice" } }.ToAsyncEnumerable());
-
-        Assert.Equal(1, sut.CurrentItemCount);
-    }
-
-
-
-    [Fact]
-    public void Internal_constructor_with_typeInfo_when_timer_is_null_throws_ArgumentNullException()
-    {
-        Assert.Throws<ArgumentNullException>
-        (
-            () => new JsonLineLoader<PersonRecord>
-            (
-                new MemoryStream(),
-                TestJsonContext.Default.PersonRecord,
-                timer: null!,
-                NullLogger<JsonLineLoader<PersonRecord>>.Instance
-            )
-        );
     }
 
 

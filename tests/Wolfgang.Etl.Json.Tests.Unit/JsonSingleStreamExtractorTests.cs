@@ -185,58 +185,6 @@ public class JsonSingleStreamExtractorTests
 
 
     [Fact]
-    public void Internal_constructor_when_stream_is_null_throws_ArgumentNullException()
-    {
-        Assert.Throws<ArgumentNullException>
-        (
-            () => new JsonSingleStreamExtractor<PersonRecord>
-            (
-                null!,
-                new JsonSingleStreamExtractorOptions(),
-                new ManualProgressTimer(),
-                NullLogger<JsonSingleStreamExtractor<PersonRecord>>.Instance
-            )
-        );
-    }
-
-
-
-    [Fact]
-    public async Task Internal_constructor_when_logger_is_null_does_not_throw()
-    {
-        var sut = new JsonSingleStreamExtractor<PersonRecord>
-        (
-            new MemoryStream(Encoding.UTF8.GetBytes("[]")),
-            new JsonSingleStreamExtractorOptions(),
-            new ManualProgressTimer(),
-            logger: null
-        );
-
-        var results = await sut.ExtractAsync().ToListAsync();
-
-        Assert.Empty(results);
-    }
-
-
-
-    [Fact]
-    public void Internal_constructor_when_timer_is_null_throws_ArgumentNullException()
-    {
-        Assert.Throws<ArgumentNullException>
-        (
-            () => new JsonSingleStreamExtractor<PersonRecord>
-            (
-                new MemoryStream(),
-                new JsonSingleStreamExtractorOptions(),
-                null!,
-                NullLogger<JsonSingleStreamExtractor<PersonRecord>>.Instance
-            )
-        );
-    }
-
-
-
-    [Fact]
     public async Task ExtractAsync_when_property_names_differ_with_JsonPropertyName_maps_correctly()
     {
         var json = "[{\"first_name\":\"Alice\",\"last_name\":\"Smith\",\"age\":30}]";
@@ -359,75 +307,6 @@ public class JsonSingleStreamExtractorTests
         var results = await sut.ExtractAsync().ToListAsync();
 
         Assert.Empty(results);
-    }
-
-
-
-    [Fact]
-    public void Internal_constructor_with_typeInfo_when_stream_is_null_throws_ArgumentNullException()
-    {
-        Assert.Throws<ArgumentNullException>
-        (
-            () => new JsonSingleStreamExtractor<PersonRecord>
-            (
-                null!,
-                TestJsonContext.Default.PersonRecord,
-                new ManualProgressTimer(),
-                NullLogger<JsonSingleStreamExtractor<PersonRecord>>.Instance
-            )
-        );
-    }
-
-
-
-    [Fact]
-    public void Internal_constructor_with_typeInfo_when_typeInfo_is_null_throws_ArgumentNullException()
-    {
-        Assert.Throws<ArgumentNullException>
-        (
-            () => new JsonSingleStreamExtractor<PersonRecord>
-            (
-                new MemoryStream(),
-                typeInfo: null!,
-                new ManualProgressTimer(),
-                NullLogger<JsonSingleStreamExtractor<PersonRecord>>.Instance
-            )
-        );
-    }
-
-
-
-    [Fact]
-    public async Task Internal_constructor_with_typeInfo_when_logger_is_null_does_not_throw()
-    {
-        var sut = new JsonSingleStreamExtractor<PersonRecord>
-        (
-            new MemoryStream(Encoding.UTF8.GetBytes("[]")),
-            TestJsonContext.Default.PersonRecord,
-            new ManualProgressTimer(),
-            logger: null
-        );
-
-        var results = await sut.ExtractAsync().ToListAsync();
-
-        Assert.Empty(results);
-    }
-
-
-
-    [Fact]
-    public void Internal_constructor_with_typeInfo_when_timer_is_null_throws_ArgumentNullException()
-    {
-        Assert.Throws<ArgumentNullException>
-        (
-            () => new JsonSingleStreamExtractor<PersonRecord>
-            (
-                new MemoryStream(),
-                TestJsonContext.Default.PersonRecord,
-                timer: null!,
-                NullLogger<JsonSingleStreamExtractor<PersonRecord>>.Instance
-            )
-        );
     }
 
 
