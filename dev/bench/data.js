@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797440690074,
+  "lastUpdate": 1797866016914,
   "repoUrl": "https://github.com/Chris-Wolfgang/ETL-Json",
   "entries": {
     "BenchmarkDotNet": [
@@ -10350,6 +10350,156 @@ window.BENCHMARK_DATA = {
             "value": 492511.7848307292,
             "unit": "ns",
             "range": "± 2423.6847522655457"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "a569b2370e544281468b570608451403d22c4051",
+          "message": "refactor: retire per-component progress-timer plumbing (TestKit timer harness) (#727)\n\nTestKit's ManualProgressTimerCore + WithManualProgressTimer(...) reach the\nbase classes' internal timer-core seam directly, so the stages no longer\nneed their own test-only timer injection. Base CreateProgressTimer is\ninherited unchanged: runtime behaviour is identical.\n\nRetired on JsonLineExtractor, JsonLineLoader, JsonSingleStreamExtractor,\nJsonSingleStreamLoader, JsonMultiStreamExtractor and JsonMultiStreamLoader:\n- every internal (..., IProgressTimer timer, ILogger? logger) constructor\n  (14 in total)\n- the private IProgressTimer? _progressTimer field\n- the private int _progressTimerWired flag\n- the protected override CreateProgressTimer(...)\n\nRejectSerializerOptions/ApplyOptions move below the last constructor so the\nconstructor overloads stay adjacent (Sonar S4136). No PublicAPI change: the\nstages are sealed, so the removed members were never tracked surface.\n\nTests: the timer-tick tests now drive ManualProgressTimerCore through\nsut.WithManualProgressTimer(timer) and Tick(); the tests that only covered\nthe removed constructors (argument validation, logger default, options\napplied) and their constructor-logging theory rows are removed with them.\n\nDocs: copilot-instructions.md and docs/review/flows.md no longer describe\nthe injected timer. Changelog fragment added (internal).\n\nRefs Chris-Wolfgang/ETL-Abstractions#352\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-21T10:07:41-05:00",
+          "tree_id": "e66fa8a001fbeffd1053be98f7cdac29cf13cd60",
+          "url": "https://github.com/Chris-Wolfgang/ETL-Json/commit/a569b2370e544281468b570608451403d22c4051"
+        },
+        "date": 1797866014220,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.Etl.Json.Benchmarks.JsonLineExtractorBenchmarks.ExtractAsync(ItemCount: 10)",
+            "value": 3979.6935132344565,
+            "unit": "ns",
+            "range": "± 61.84442034293175"
+          },
+          {
+            "name": "Wolfgang.Etl.Json.Benchmarks.JsonLineExtractorBenchmarks.ExtractAsync(ItemCount: 100)",
+            "value": 36314.78017171224,
+            "unit": "ns",
+            "range": "± 223.75687391388826"
+          },
+          {
+            "name": "Wolfgang.Etl.Json.Benchmarks.JsonLineExtractorBenchmarks.ExtractAsync(ItemCount: 1000)",
+            "value": 361439.53824869794,
+            "unit": "ns",
+            "range": "± 4222.905960961331"
+          },
+          {
+            "name": "Wolfgang.Etl.Json.Benchmarks.JsonLineLoaderBenchmarks.LoadAsync(ItemCount: 10)",
+            "value": 2158.447036743164,
+            "unit": "ns",
+            "range": "± 22.916855718009824"
+          },
+          {
+            "name": "Wolfgang.Etl.Json.Benchmarks.JsonLineLoaderBenchmarks.LoadAsync(ItemCount: 100)",
+            "value": 19672.486114501953,
+            "unit": "ns",
+            "range": "± 125.82739200627458"
+          },
+          {
+            "name": "Wolfgang.Etl.Json.Benchmarks.JsonLineLoaderBenchmarks.LoadAsync(ItemCount: 1000)",
+            "value": 230139.1437174479,
+            "unit": "ns",
+            "range": "± 2798.158069765433"
+          },
+          {
+            "name": "Wolfgang.Etl.Json.Benchmarks.JsonMultiStreamExtractorBenchmarks.ExtractAsync(ItemCount: 10)",
+            "value": 4274.797503153483,
+            "unit": "ns",
+            "range": "± 32.14629143652922"
+          },
+          {
+            "name": "Wolfgang.Etl.Json.Benchmarks.JsonMultiStreamExtractorBenchmarks.ExtractAsync(ItemCount: 100)",
+            "value": 42405.752502441406,
+            "unit": "ns",
+            "range": "± 2176.5070396338115"
+          },
+          {
+            "name": "Wolfgang.Etl.Json.Benchmarks.JsonMultiStreamExtractorBenchmarks.ExtractAsync(ItemCount: 1000)",
+            "value": 390504.796875,
+            "unit": "ns",
+            "range": "± 3062.0824278459695"
+          },
+          {
+            "name": "Wolfgang.Etl.Json.Benchmarks.JsonMultiStreamLoaderBenchmarks.LoadAsync(ItemCount: 10)",
+            "value": 2374.0879758199058,
+            "unit": "ns",
+            "range": "± 30.563144199373564"
+          },
+          {
+            "name": "Wolfgang.Etl.Json.Benchmarks.JsonMultiStreamLoaderBenchmarks.LoadAsync(ItemCount: 100)",
+            "value": 20177.405690511066,
+            "unit": "ns",
+            "range": "± 1080.576628490154"
+          },
+          {
+            "name": "Wolfgang.Etl.Json.Benchmarks.JsonMultiStreamLoaderBenchmarks.LoadAsync(ItemCount: 1000)",
+            "value": 197850.37109375,
+            "unit": "ns",
+            "range": "± 1469.7664444927555"
+          },
+          {
+            "name": "Wolfgang.Etl.Json.Benchmarks.JsonSingleStreamExtractorBenchmarks.ExtractAsync(ItemCount: 10)",
+            "value": 3955.5686798095703,
+            "unit": "ns",
+            "range": "± 2.9283895495185863"
+          },
+          {
+            "name": "Wolfgang.Etl.Json.Benchmarks.JsonSingleStreamExtractorBenchmarks.ExtractAsync(ItemCount: 100)",
+            "value": 31912.413024902344,
+            "unit": "ns",
+            "range": "± 742.0348278400616"
+          },
+          {
+            "name": "Wolfgang.Etl.Json.Benchmarks.JsonSingleStreamExtractorBenchmarks.ExtractAsync(ItemCount: 1000)",
+            "value": 303772.75537109375,
+            "unit": "ns",
+            "range": "± 4237.320094228587"
+          },
+          {
+            "name": "Wolfgang.Etl.Json.Benchmarks.JsonSingleStreamLoaderBenchmarks.LoadAsync(ItemCount: 10)",
+            "value": 2248.3784879048667,
+            "unit": "ns",
+            "range": "± 132.29188715183787"
+          },
+          {
+            "name": "Wolfgang.Etl.Json.Benchmarks.JsonSingleStreamLoaderBenchmarks.LoadAsync_CamelCase(ItemCount: 10)",
+            "value": 2672.8402417500815,
+            "unit": "ns",
+            "range": "± 18.376635481987293"
+          },
+          {
+            "name": "Wolfgang.Etl.Json.Benchmarks.JsonSingleStreamLoaderBenchmarks.LoadAsync(ItemCount: 100)",
+            "value": 16391.770731608074,
+            "unit": "ns",
+            "range": "± 559.2392489319736"
+          },
+          {
+            "name": "Wolfgang.Etl.Json.Benchmarks.JsonSingleStreamLoaderBenchmarks.LoadAsync_CamelCase(ItemCount: 100)",
+            "value": 16867.51259358724,
+            "unit": "ns",
+            "range": "± 147.43250302100031"
+          },
+          {
+            "name": "Wolfgang.Etl.Json.Benchmarks.JsonSingleStreamLoaderBenchmarks.LoadAsync(ItemCount: 1000)",
+            "value": 206994.2696940104,
+            "unit": "ns",
+            "range": "± 3623.1485822462114"
+          },
+          {
+            "name": "Wolfgang.Etl.Json.Benchmarks.JsonSingleStreamLoaderBenchmarks.LoadAsync_CamelCase(ItemCount: 1000)",
+            "value": 202159.19409179688,
+            "unit": "ns",
+            "range": "± 1736.7792262180287"
           }
         ]
       }
