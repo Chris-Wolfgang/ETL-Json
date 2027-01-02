@@ -498,7 +498,7 @@ public sealed class JsonMultiStreamExtractor<TRecord> : ExtractorBase<TRecord, J
         {
             // The limit is tested before the next source is requested, so a source past it is never touched.
             using var sources = _sources.GetEnumerator();
-            while (CurrentItemCount < MaximumItemCount && sources.MoveNext())
+            while (CurrentItemCount < MaximumItemCount && MoveToNextSource(sources, token))
             {
                 var source = RequireSource(sources.Current, streamIndex);
                 _currentSourceName = source.Name;
@@ -546,6 +546,15 @@ public sealed class JsonMultiStreamExtractor<TRecord> : ExtractorBase<TRecord, J
         {
             JsonMetrics.RecordDuration(sw.Elapsed.TotalMilliseconds, JsonMetrics.ExtractOperationTag, JsonMetrics.JsonMultiStreamComponentTag, RecordTypeTag);
         }
+    }
+
+
+
+    // The token is tested before the next source is requested, so a cancelled run never takes another stream.
+    private static bool MoveToNextSource(IEnumerator<JsonNamedStream> sources, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        return sources.MoveNext();
     }
 
 
