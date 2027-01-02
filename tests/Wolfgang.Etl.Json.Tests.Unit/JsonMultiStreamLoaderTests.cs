@@ -159,6 +159,33 @@ public class JsonMultiStreamLoaderTests
 
 
     [Fact]
+    public async Task LoadAsync_when_the_destination_factory_returns_null_throws_InvalidOperationException_naming_the_index()
+    {
+        using var first = new MemoryStream();
+        var sut = new JsonMultiStreamLoader<PersonRecord>
+        (
+            item => string.Equals(item.FirstName, "Alice", StringComparison.Ordinal)
+                ? new JsonNamedDestination(first, "alice.json")
+                : null!
+        );
+
+        var items = new List<PersonRecord>
+        {
+            new() { FirstName = "Alice", LastName = "Smith", Age = 30 },
+            new() { FirstName = "Bob", LastName = "Jones", Age = 25 },
+        };
+
+        var ex = await Assert.ThrowsAsync<InvalidOperationException>
+        (
+            () => sut.LoadAsync(items.ToAsyncEnumerable())
+        );
+
+        Assert.Contains("index 1", ex.Message, StringComparison.Ordinal);
+    }
+
+
+
+    [Fact]
     public async Task LoadAsync_disposes_each_stream_after_writing()
     {
         var streams = new List<MemoryStream>();
