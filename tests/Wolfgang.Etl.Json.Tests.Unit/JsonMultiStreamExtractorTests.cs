@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Text.Json;
+using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging.Abstractions;
 using Wolfgang.Etl.Abstractions;
@@ -800,6 +801,38 @@ public class JsonMultiStreamExtractorTests
 
         Assert.Contains("missing.json", ex.Message, StringComparison.Ordinal);
     }
+
+
+
+    [Fact]
+    public async Task A_stream_handed_over_as_the_run_is_cancelled_is_disposed()
+    {
+        using var cts = new CancellationTokenSource();
+        var stream = new MemoryStream(Encoding.UTF8.GetBytes("{}"));
+        var sut = new JsonMultiStreamExtractor<PersonRecord>(CancelThenYield(cts, stream));
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>
+        (
+            async () => await sut.ExtractAsync(cts.Token).ToListAsync()
+        );
+
+        Assert.False(stream.CanRead);
+        Assert.Equal(0, sut.CurrentItemCount);
+    }
+
+
+
+    private static IEnumerable<JsonNamedStream> CancelThenYield(CancellationTokenSource cts, Stream stream) =>
+        Enumerable
+            .Range(0, 1)
+            .Select
+            (
+                _ =>
+                {
+                    cts.Cancel();
+                    return new JsonNamedStream(stream, "late.json");
+                }
+            );
 
 
 

@@ -161,7 +161,7 @@ public class JsonMultiStreamLoaderTests
     [Fact]
     public async Task LoadAsync_when_the_destination_factory_returns_null_throws_InvalidOperationException_naming_the_index()
     {
-        using var first = new MemoryStream();
+        var first = new MemoryStream();
         var sut = new JsonMultiStreamLoader<PersonRecord>
         (
             item => string.Equals(item.FirstName, "Alice", StringComparison.Ordinal)
