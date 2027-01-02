@@ -591,6 +591,24 @@ public sealed class JsonMultiStreamLoader<TRecord> : LoaderBase<TRecord, JsonRep
 
 
 
+    // A caller-supplied factory can return null despite the non-nullable return type;
+    // fail with the index instead of a NullReferenceException.
+    private JsonNamedDestination RequireDestination(JsonNamedDestination? destination, int streamIndex)
+    {
+        if (destination is null)
+        {
+            JsonLogMessages.StreamFactoryReturnedNull(_logger, streamIndex, null);
+            throw new InvalidOperationException
+            (
+                $"Destination factory returned null for item at index {streamIndex}."
+            );
+        }
+
+        return destination;
+    }
+
+
+
     /// <summary>
     /// Returns the stream carried by <paramref name="destination"/>, throwing if the
     /// caller-supplied factory produced one without a stream.
@@ -629,7 +647,7 @@ public sealed class JsonMultiStreamLoader<TRecord> : LoaderBase<TRecord, JsonRep
 
     private Task WriteToDestinationAsync(TRecord item, byte[] bytes, int streamIndex, CancellationToken token)
     {
-        var destination = _destinationFactory(item);
+        var destination = RequireDestination(_destinationFactory(item), streamIndex);
         _currentDestinationName = destination.Name;
         var destinationStream = ResolveDestinationStream(destination, streamIndex);
         return WriteItemToStreamAsync(destinationStream, bytes, token);
