@@ -501,7 +501,6 @@ public sealed class JsonMultiStreamExtractor<TRecord> : ExtractorBase<TRecord, J
             while (CurrentItemCount < MaximumItemCount && sources.MoveNext())
             {
                 var source = RequireSource(sources.Current, streamIndex);
-                token.ThrowIfCancellationRequested();
                 _currentSourceName = source.Name;
                 JsonLogMessages.ReadingStream(_logger, streamIndex, null);
 
@@ -599,6 +598,9 @@ public sealed class JsonMultiStreamExtractor<TRecord> : ExtractorBase<TRecord, J
         JsonException? deserializationEx = null;
         try
         {
+            // Tested inside the try so a stream the source sequence just handed over is disposed on cancellation.
+            token.ThrowIfCancellationRequested();
+
             // Stryker disable once Boolean : ConfigureAwait(false) vs (true) is unobservable; the test host has no SynchronizationContext.
             item = await JsonSerializer.DeserializeAsync(stream, _typeInfo.Value, token).ConfigureAwait(false);
         }
