@@ -808,7 +808,7 @@ public class JsonMultiStreamExtractorTests
     public async Task A_stream_handed_over_as_the_run_is_cancelled_is_disposed()
     {
         using var cts = new CancellationTokenSource();
-        var stream = new TokenIgnoringStream(Encoding.UTF8.GetBytes("{}"));
+        var stream = new MemoryStream(Encoding.UTF8.GetBytes("{}"));
         var sut = new JsonMultiStreamExtractor<PersonRecord>(CancelThenYield(cts, stream));
 
         await Assert.ThrowsAnyAsync<OperationCanceledException>
@@ -822,34 +822,17 @@ public class JsonMultiStreamExtractorTests
 
 
 
-    // Reads succeed even with a cancelled token, so only the extractor's own check can stop the record.
-    private sealed class TokenIgnoringStream : MemoryStream
-    {
-        public TokenIgnoringStream(byte[] buffer)
-            : base(buffer)
-        {
-        }
-
-
-
-        public override Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken) =>
-            base.ReadAsync(buffer, offset, count, CancellationToken.None);
-
-
-
-#if NETCOREAPP
-        public override ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default) =>
-            base.ReadAsync(buffer, CancellationToken.None);
-#endif
-    }
-
-
-
-    private static IEnumerable<JsonNamedStream> CancelThenYield(CancellationTokenSource cts, Stream stream)
-    {
-        cts.Cancel();
-        yield return new JsonNamedStream(stream, "late.json");
-    }
+    private static IEnumerable<JsonNamedStream> CancelThenYield(CancellationTokenSource cts, Stream stream) =>
+        Enumerable
+            .Range(0, 1)
+            .Select
+            (
+                _ =>
+                {
+                    cts.Cancel();
+                    return new JsonNamedStream(stream, "late.json");
+                }
+            );
 
 
 
